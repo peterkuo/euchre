@@ -787,6 +787,8 @@
       const rows = [
         {
           action: 'order',
+          suit: trump,
+          isSelfDealer,
           alone: false,
           label: (isSelfDealer ? 'Pick Up ' : 'Order Up ') + SUIT_SYMBOLS[trump],
           ev: mustAlone ? -99 : orderEv,
@@ -794,6 +796,8 @@
         },
         {
           action: 'order',
+          suit: trump,
+          isSelfDealer,
           alone: true,
           label: (isSelfDealer ? 'Pick Up ' : 'Order Up ') + SUIT_SYMBOLS[trump] + ' ★Alone',
           ev: aloneEv,

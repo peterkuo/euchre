@@ -4,8 +4,8 @@
 - 撲克牌類家族第 15 款獨立靜態 Web App：**尤克牌 (`euchre`)**，北美與大英國協國民 4 人 2v2 搭檔 24 張（9–A，可選 32 張 7–A）王牌吃墩撲克。
 - 嚴格對齊 [POKER-GAME-SPEC.md](../webapp-kit/docs/POKER-GAME-SPEC.md) 全部 10 項憲法核對清單與 [KNOWLEDGE-POKER.md](../webapp-kit/docs/KNOWLEDGE-POKER.md) 靜態檢查避坑。
 
-## 目前狀態（v001，本機 Git 初始提交完成）
-- **版本**：`v001`（純文字 `v001 by TaiOne`）
+## 目前狀態（v002，已完成 REVIEW.md Top 3 與關鍵 Bug 修繕）
+- **版本**：`v002`（純文字 `v002 by TaiOne`）
 - **已完成並驗收**：
   1. 完整 24/32 張尤克牌規則核心（`euchre-core.js`）：正副傑克 `effectiveSuit`、兩輪叫王與莊家換牌、Stick the Dealer、Canadian Loner、單打獨鬥 Going Alone、精確計分、嚴格視野隔離（絕不洩漏暗牌/Kitty/莊家棄牌）、`EUCHRE-RECORD v1` 序列化與驗證、10 題經典策略題庫。
   2. 人類天花板 AI 與即時評估（`euchre-ai.js`）：嚴格僅讀 `visibleState`，貝氏叫王加權 CRN＋全 5 墩雙明手 Alpha-Beta 搜尋（等價連續牌剪枝），L6 並以 3p vs 4p 雙明手驗證單打 EV。**2,500 局 Duplicate 2v2 校準全 5 對單調正報酬，L6 P95 僅 17.61ms**。
@@ -64,3 +64,18 @@ node tools/test-e2e-edge.mjs
   - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs C:\projects\webApp\euchre`：0 error(s), 0 warn(s)。
   - 回歸測試：`test-properties.mjs`、`test-crypto-p2p.mjs`、`test-e2e-edge.mjs`（Edge CDP 雙視窗＋雙分頁 SRA P2P＋`offline.html`）全數 PASS（0 errors）。
 - `[KNOWN_BUGS_CANDIDATE]` [P2P 遮罩佔位碰撞合法牌 ID] 客端重建脫敏手牌時以 `new Array(n).fill(0)` 填充他家暗牌，但 `0` 為合法牌 ID（如 `♣A`）-> 未知牌佔位符一律使用 `-1` 或 `null`，嚴禁使用 `0`（並注意 `cloneState` 與規則建立子物件之欄位順序須一致，以免 `JSON.stringify` 對稱比對失敗）。
+
+## 產品評審團審查修繕（v002，2026-12-26）
+- **依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 修繕**：
+  1. **手機熱區與減法整併（P0）**：修正 `index.html` L346 `</option>` 誤植；移除重複的 `#hintBtn` 並統一併入「◎ 評估」開關（同步 `#mqEvalBtn` `aria-pressed` 狀態與點擊 `#mobileEvalBar` 跳轉評估分頁）；叫牌階段自動隱藏無用的 `#handActions`；手機版（`<=959px`）所有可點擊按鈕（`.icon-btn`、`.level-select`、`.lang-select`、`.call-btn`、`.act-btn`、`.mq-btn`、`.tab-btn`）統一調升至 `>= 44px` 且維持 0px 水平溢位；為 `#newRoundBtn` / `#mqNewBtn`（局中）與 `#resetScoreBtn` 加上 3 秒雙擊確認與 Top-Layer Toast 防誤觸保護（R099）；題庫模式點擊新局時正確重設 `playMode = 'solo'`。
+  2. **全面去工程師腔與 i18n 補完（P1）**：`euchre-ai.js` `evaluatePosition()` 補充結構化欄位，`app.js` 依語系本地化渲染所有評估建議標籤（`evalTag_*`）、最佳建議摘要、預期墩數、規則條（取代 `StD`/`CA` 縮寫）、墩數／底牌／記牌摘要／叫王歷程／出牌紀錄，並同步補齊 `locales.js` 18 語系安全鍵值。
+  3. **P2P 悔棋同步、座位保留與 SRA 證明對齊（P1）**：修正建房時覆蓋 `#seatConfigBox` 座位設定的問題；補齊 P2P 客端局中啟用悔棋鍵、房主 `performUndo()` 自動 `broadcastP2PState()` 與空堆疊回饋；於局末 `state_sync` 傳送 `cryptoProofBundle` 供客端實質執行 `MP.verifyProofBundle()` 驗證（同步於 `p2p-net.js` `filterForSpectator` 隔離），並將 `index.html`、`locales.js`、`README.md` 文案誠實對齊為「房主端 257-bit SRA 密碼學洗牌與局後客端驗證證明」。
+- **版號與測試驗收**：
+  - `version.js` 升版為 `v002`，並以 `node tools/offline.mjs` 重建 `offline.html`。
+  - `node --test tools/verify.mjs`：17/17 PASS。
+  - `node tools/test-properties.mjs`：PASS（200 局＋視野隔離＋10/10 題庫）。
+  - `node tools/test-crypto-p2p.mjs`：PASS（SRA 24/32 張＋防竄改＋觀戰零洩漏）。
+  - `node tools/state-test.mjs`：PASS（1,000 局 0 errors）。
+  - `node ..\webapp-kit\tools\stability-lint.mjs euchre`：0 error(s), 0 warn(s)。
+  - `node tools/test-e2e-edge.mjs`：PASS（桌機 1280×800 / 手機 390×844 0px 溢位、QR、P2P、offline.html 0 errors）。
+  - `node ..\webapp-kit\tools\stability-smoke.mjs euchre`：PASS（5/5 gates）。

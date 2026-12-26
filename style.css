@@ -222,7 +222,7 @@ html[data-felt="linen"] .upcard-display { background: rgba(251, 249, 244, 0.86);
 .mobile-eval-bar {
   font-size: 0.73rem; padding: 3px 9px; border-radius: 8px;
   background: rgba(212, 162, 56, 0.24); border: 1px solid rgba(212, 162, 56, 0.56);
-  color: var(--felt-ink); text-align: center; max-width: 100%;
+  color: var(--felt-ink); text-align: center; max-width: 100%; cursor: pointer;
 }
 
 /* Bower Badge on Cards (RB = Right Bower, LB = Left Bower) */
@@ -355,6 +355,11 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
 .undo-group .tool-btn { border: 0; border-radius: 0; }
 .tool-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .tool-btn.eval-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.confirm-armed {
+  background: var(--danger) !important;
+  color: #fff !important;
+  border-color: var(--danger) !important;
+}
 
 .side-card {
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
@@ -542,17 +547,17 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
   margin: 0; pointer-events: none;
 }
 
-/* Mobile Portrait & Narrow Viewports (<= 959px) — 4 lightweight tabs, 0px horizontal overflow */
+/* Mobile Portrait & Narrow Viewports (<= 959px) — 4 lightweight tabs, 0px horizontal overflow, >=44px tap targets */
 @media (max-width: 959px) {
-  .topbar { padding: 4px 8px 5px; gap: 4px; flex-wrap: nowrap; }
-  .brand-row { gap: 5px; }
-  .app-title { font-size: 0.94rem; }
+  .topbar { padding: 4px 6px 5px; gap: 4px; flex-wrap: nowrap; }
+  .brand-row { gap: 4px; flex: 1 1 auto; min-width: 0; }
+  .app-title { font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; }
   .mode-badge { display: none; }
-  .version-tag { font-size: 0.66rem; }
-  .top-controls { gap: 4px; }
-  .level-select { min-width: 56px; height: 32px; font-size: 0.76rem; padding: 0 4px; }
-  .lang-select { min-width: 7.4rem; height: 32px; font-size: 0.76rem; padding: 0 4px; }
-  .icon-btn { width: 32px; height: 32px; min-width: 32px; }
+  .version-tag { font-size: 0.62rem; overflow: hidden; text-overflow: ellipsis; }
+  .top-controls { gap: 4px; flex-shrink: 0; }
+  .level-select { min-width: 50px; max-width: 62px; height: 44px; font-size: 0.76rem; padding: 0 4px; }
+  .lang-select { min-width: 5.2rem; max-width: 6.4rem; height: 44px; font-size: 0.76rem; padding: 0 4px; }
+  .icon-btn { width: 44px; height: 44px; min-width: 44px; }
 
   .workspace { display: flex; flex-direction: column; padding: 4px 6px 4px; gap: 0; }
   .pane-table, .pane-side { flex: 1; min-height: 0; width: 100%; }
@@ -571,33 +576,37 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
   .workspace[data-tab="eval"] .panel-tracker,
   .workspace[data-tab="eval"] .panel-record { display: none; }
 
-  .table-felt { padding: 6px 6px 7px; border-radius: 12px; }
+  .table-felt { padding: 5px 6px 6px; border-radius: 12px; }
   .table-meta-bar { font-size: 0.65rem; gap: 3px; }
   .rule-tag, .round-tag, .trump-tag, .tricks-tag, .crypto-badge, .host-ai-badge { padding: 1px 5px; }
   .seat-name { max-width: 52px; font-size: 0.69rem; }
   .seat-role { display: none; }
   .seat-chip { padding: 2px 6px; gap: 3px; font-size: 0.67rem; }
   .pcard-mini-back { width: 11px; height: 17px; margin-left: -4px; }
-  .trick-compass { width: 168px; height: 120px; }
-  .tc-slot { width: 42px; height: 60px; }
-  .upcard-slot { width: 48px; height: 68px; }
+  .trick-compass { width: 160px; height: 112px; }
+  .tc-slot { width: 40px; height: 56px; }
+  .upcard-slot { width: 46px; height: 64px; }
   .bid-panel { padding: 6px 7px; }
-  .call-btn { height: 34px; font-size: 0.80rem; }
+  .call-btn { height: 44px; min-height: 44px; font-size: 0.82rem; }
 
   /* 5-card Euchre hand on mobile is ultra-large and crisp! */
-  .player-hand { min-height: 98px; padding: 10px 2px 4px; gap: 4px; }
-  .card-btn { width: 64px; height: 92px; flex: 0 1 64px; min-width: 46px; }
-  .hand-actions { gap: 4px; }
-  .act-btn { height: 34px; min-height: 34px; padding: 0 9px; font-size: 0.78rem; }
+  .player-hand { min-height: 92px; padding: 8px 2px 3px; gap: 4px; }
+  .card-btn { width: 62px; height: 88px; flex: 0 1 62px; min-width: 46px; }
+  .hand-actions { gap: 6px; }
+  .act-btn { height: 44px; min-height: 44px; padding: 0 12px; font-size: 0.82rem; }
 
   .mobile-quick-strip {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 2px;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 2px;
   }
   .mq-btn {
-    height: 30px; min-width: 0; border-radius: 7px; border: 1px solid var(--felt-border);
-    background: var(--felt-chip); color: var(--felt-ink); font-size: 0.70rem; font-weight: 700;
-    cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px;
+    height: 44px; min-height: 44px; min-width: 0; border-radius: 8px; border: 1px solid var(--felt-border);
+    background: var(--felt-chip); color: var(--felt-ink); font-size: 0.74rem; font-weight: 700;
+    cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px;
   }
+  .mq-btn[aria-pressed="true"] {
+    background: var(--accent); color: var(--accent-ink); border-color: var(--gold);
+  }
+  .mq-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
   .mobile-tabs {
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -605,8 +614,8 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
     padding: 3px 4px; gap: 4px; flex-shrink: 0;
   }
   .tab-btn {
-    height: 38px; min-width: 0; border: 0; border-radius: 8px;
-    background: transparent; color: var(--muted); font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    height: 44px; min-height: 44px; min-width: 0; border: 0; border-radius: 8px;
+    background: transparent; color: var(--muted); font-size: 0.80rem; font-weight: 700; cursor: pointer;
   }
   .tab-btn.active { background: var(--accent); color: var(--accent-ink); }
   .rules-grid { grid-template-columns: 1fr; }

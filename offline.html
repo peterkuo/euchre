@@ -236,7 +236,7 @@ html[data-felt="linen"] .upcard-display { background: rgba(251, 249, 244, 0.86);
 .mobile-eval-bar {
   font-size: 0.73rem; padding: 3px 9px; border-radius: 8px;
   background: rgba(212, 162, 56, 0.24); border: 1px solid rgba(212, 162, 56, 0.56);
-  color: var(--felt-ink); text-align: center; max-width: 100%;
+  color: var(--felt-ink); text-align: center; max-width: 100%; cursor: pointer;
 }
 
 /* Bower Badge on Cards (RB = Right Bower, LB = Left Bower) */
@@ -369,6 +369,11 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
 .undo-group .tool-btn { border: 0; border-radius: 0; }
 .tool-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .tool-btn.eval-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.confirm-armed {
+  background: var(--danger) !important;
+  color: #fff !important;
+  border-color: var(--danger) !important;
+}
 
 .side-card {
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
@@ -556,17 +561,17 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
   margin: 0; pointer-events: none;
 }
 
-/* Mobile Portrait & Narrow Viewports (<= 959px) — 4 lightweight tabs, 0px horizontal overflow */
+/* Mobile Portrait & Narrow Viewports (<= 959px) — 4 lightweight tabs, 0px horizontal overflow, >=44px tap targets */
 @media (max-width: 959px) {
-  .topbar { padding: 4px 8px 5px; gap: 4px; flex-wrap: nowrap; }
-  .brand-row { gap: 5px; }
-  .app-title { font-size: 0.94rem; }
+  .topbar { padding: 4px 6px 5px; gap: 4px; flex-wrap: nowrap; }
+  .brand-row { gap: 4px; flex: 1 1 auto; min-width: 0; }
+  .app-title { font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; }
   .mode-badge { display: none; }
-  .version-tag { font-size: 0.66rem; }
-  .top-controls { gap: 4px; }
-  .level-select { min-width: 56px; height: 32px; font-size: 0.76rem; padding: 0 4px; }
-  .lang-select { min-width: 7.4rem; height: 32px; font-size: 0.76rem; padding: 0 4px; }
-  .icon-btn { width: 32px; height: 32px; min-width: 32px; }
+  .version-tag { font-size: 0.62rem; overflow: hidden; text-overflow: ellipsis; }
+  .top-controls { gap: 4px; flex-shrink: 0; }
+  .level-select { min-width: 50px; max-width: 62px; height: 44px; font-size: 0.76rem; padding: 0 4px; }
+  .lang-select { min-width: 5.2rem; max-width: 6.4rem; height: 44px; font-size: 0.76rem; padding: 0 4px; }
+  .icon-btn { width: 44px; height: 44px; min-width: 44px; }
 
   .workspace { display: flex; flex-direction: column; padding: 4px 6px 4px; gap: 0; }
   .pane-table, .pane-side { flex: 1; min-height: 0; width: 100%; }
@@ -585,33 +590,37 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
   .workspace[data-tab="eval"] .panel-tracker,
   .workspace[data-tab="eval"] .panel-record { display: none; }
 
-  .table-felt { padding: 6px 6px 7px; border-radius: 12px; }
+  .table-felt { padding: 5px 6px 6px; border-radius: 12px; }
   .table-meta-bar { font-size: 0.65rem; gap: 3px; }
   .rule-tag, .round-tag, .trump-tag, .tricks-tag, .crypto-badge, .host-ai-badge { padding: 1px 5px; }
   .seat-name { max-width: 52px; font-size: 0.69rem; }
   .seat-role { display: none; }
   .seat-chip { padding: 2px 6px; gap: 3px; font-size: 0.67rem; }
   .pcard-mini-back { width: 11px; height: 17px; margin-left: -4px; }
-  .trick-compass { width: 168px; height: 120px; }
-  .tc-slot { width: 42px; height: 60px; }
-  .upcard-slot { width: 48px; height: 68px; }
+  .trick-compass { width: 160px; height: 112px; }
+  .tc-slot { width: 40px; height: 56px; }
+  .upcard-slot { width: 46px; height: 64px; }
   .bid-panel { padding: 6px 7px; }
-  .call-btn { height: 34px; font-size: 0.80rem; }
+  .call-btn { height: 44px; min-height: 44px; font-size: 0.82rem; }
 
   /* 5-card Euchre hand on mobile is ultra-large and crisp! */
-  .player-hand { min-height: 98px; padding: 10px 2px 4px; gap: 4px; }
-  .card-btn { width: 64px; height: 92px; flex: 0 1 64px; min-width: 46px; }
-  .hand-actions { gap: 4px; }
-  .act-btn { height: 34px; min-height: 34px; padding: 0 9px; font-size: 0.78rem; }
+  .player-hand { min-height: 92px; padding: 8px 2px 3px; gap: 4px; }
+  .card-btn { width: 62px; height: 88px; flex: 0 1 62px; min-width: 46px; }
+  .hand-actions { gap: 6px; }
+  .act-btn { height: 44px; min-height: 44px; padding: 0 12px; font-size: 0.82rem; }
 
   .mobile-quick-strip {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 2px;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 2px;
   }
   .mq-btn {
-    height: 30px; min-width: 0; border-radius: 7px; border: 1px solid var(--felt-border);
-    background: var(--felt-chip); color: var(--felt-ink); font-size: 0.70rem; font-weight: 700;
-    cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px;
+    height: 44px; min-height: 44px; min-width: 0; border-radius: 8px; border: 1px solid var(--felt-border);
+    background: var(--felt-chip); color: var(--felt-ink); font-size: 0.74rem; font-weight: 700;
+    cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px;
   }
+  .mq-btn[aria-pressed="true"] {
+    background: var(--accent); color: var(--accent-ink); border-color: var(--gold);
+  }
+  .mq-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
   .mobile-tabs {
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -619,8 +628,8 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
     padding: 3px 4px; gap: 4px; flex-shrink: 0;
   }
   .tab-btn {
-    height: 38px; min-width: 0; border: 0; border-radius: 8px;
-    background: transparent; color: var(--muted); font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    height: 44px; min-height: 44px; min-width: 0; border: 0; border-radius: 8px;
+    background: transparent; color: var(--muted); font-size: 0.80rem; font-weight: 700; cursor: pointer;
   }
   .tab-btn.active { background: var(--accent); color: var(--accent-ink); }
   .rules-grid { grid-template-columns: 1fr; }
@@ -641,7 +650,7 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Euchre Classic</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -792,10 +801,9 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
 
             <div id="playerHand" class="player-hand" role="group" aria-label="Your hand"></div>
 
-            <!-- Action Row -->
-            <div class="hand-actions">
+            <!-- Action Row (hidden during bidding phases so bidding controls occupy the thumb zone) -->
+            <div id="handActions" class="hand-actions">
               <button id="actionBtn" type="button" class="act-btn primary" data-text="play">Play</button>
-              <button id="hintBtn" type="button" class="act-btn" data-text="hint">Hint</button>
               <button id="sortBtn" type="button" class="act-btn" data-text="sortSuit">By Suit</button>
               <button id="clearSelBtn" type="button" class="act-btn subtle" data-text="deselect">Clear</button>
             </div>
@@ -803,7 +811,7 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
             <!-- Compact Mobile Quick Strip (Undo / Eval / New / Mode without tab switch) -->
             <div class="mobile-quick-strip" aria-label="Quick controls">
               <button id="mqUndoBtn" type="button" class="mq-btn" data-text="undo">↶ Undo</button>
-              <button id="mqEvalBtn" type="button" class="mq-btn" data-text="evalBtn">◎ Eval</button>
+              <button id="mqEvalBtn" type="button" class="mq-btn" aria-pressed="false" data-text="evalBtn">◎ Eval</button>
               <button id="mqNewBtn" type="button" class="mq-btn" data-text="newRound">↺ New</button>
               <button id="mqModeBtn" type="button" class="mq-btn" data-text="modeMenu">☰ Mode</button>
             </div>
@@ -962,7 +970,7 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
           </select>
         </div>
         <div id="p2pLobbyBox" class="p2p-box" hidden>
-          <p class="hint-note" data-text="p2pCryptoNote">Zero-trust Mental Poker (SRA) 24/32-card deal: Mode A deals 5×4 private hands + Mode B flips the 21st candidate upcard. Post-round key proof verifies fairness.</p>
+          <p class="hint-note" data-text="p2pCryptoNote">Host-dealt 257-bit SRA cryptographic shuffle (24/32 cards): deals 5×4 private hands and flips the 21st candidate upcard, then sends the post-round proof bundle to clients for verification.</p>
           <div class="p2p-row">
             <button id="createRoomBtn" type="button" class="act-btn primary" data-text="createRoom">Create Room</button>
             <input id="joinRoomInput" class="text-input room-input" type="text" maxlength="4" placeholder="ABCD" aria-label="Room code">
@@ -987,7 +995,7 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
       <div class="form-section">
         <h3 data-text="ruleVariants">Rule Variants</h3>
         <div class="seg-row" id="presetSegRow">
-          <button type="button" class="seg-btn active" data-preset="classic" data-text="presetClassic">Classic (24)</option>
+          <button type="button" class="seg-btn active" data-preset="classic" data-text="presetClassic">Classic (24)</button>
           <button type="button" class="seg-btn" data-preset="canadian" data-text="presetCanadian">Canadian</option>
           <button type="button" class="seg-btn" data-preset="deck32" data-text="presetDeck32">32-Card (7–A)</option>
         </div>
@@ -1161,7 +1169,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1292,7 +1300,7 @@ const _baseEn = {
   "assistOff": "Off",
   "assistAll": "All players",
   "assistSeat0": "South only",
-  "p2pCryptoNote": "Zero-trust Mental Poker (SRA) 24/32-card deal: Mode A deals 5×4 private hands + Mode B flips the 21st candidate upcard. Post-round key proof verifies fairness.",
+  "p2pCryptoNote": "Host-dealt 257-bit SRA cryptographic shuffle (24/32 cards): deals 5×4 private hands and flips the 21st candidate upcard, then sends the post-round proof bundle to clients for verification.",
   "createRoom": "Create Room",
   "joinRoom": "Join",
   "spectate": "Spectate",
@@ -1357,8 +1365,38 @@ const _baseEn = {
   "helpScoring": "Scoring & Going Alone: Making 3–4 tricks scores +1; sweeping all 5 tricks (March) scores +2, or +4 when Going Alone (partner sits out). If makers win ≤2 tricks, they are Euchred and defenders score +2 (or +4 variant vs loner).",
   "helpUndo": "Undo Policy: Undo is always accepted immediately against AI. Between human players (Pass & Play or P2P), undo sends a request that the opponent may accept or decline.",
   "helpEval": "Evaluation (◎ Eval): Uses only visible cards, bidding history, and detected voids (never peeks at hidden hands or kitty). L6 uses CRN with an exact 5-trick Alpha-Beta double-dummy solver.",
-  "helpCrypto": "Mental Poker (SRA): Online games shuffle using commutative 257-bit SRA encryption (Mode A 5×4 hands + Mode B flipping the 21st candidate upcard). Keys are revealed post-round for verification.",
-  "helpLeisure": "Casual Entertainment: Virtual points only — zero real money, wagering, or gambling features."
+  "helpCrypto": "Mental Poker (SRA): Online rooms use host-dealt 257-bit SRA cryptographic shuffling (5×4 private hands + 21st candidate upcard), sending the post-round proof bundle so clients can independently verify deal fairness.",
+  "helpLeisure": "Casual Entertainment: Virtual points only — zero real money, wagering, or gambling features.",
+  "confirmNewRound": "Confirm?",
+  "confirmNewRoundToast": "Tap again within 3s to restart this round.",
+  "confirmResetScores": "Confirm?",
+  "confirmResetScoresToast": "Tap again within 3s to reset saved scores.",
+  "ruleStickShort": "Stick Dealer",
+  "ruleCanadianShort": "Canadian",
+  "trickProgress": "Trick {n}/{total}",
+  "kittyCount": "Kitty: {n}",
+  "trackerSummaryText": "Played {played} · Unseen {unseen}",
+  "bidRoundShort": "R{n}",
+  "passShort": "Pass",
+  "trickShort": "T{n}",
+  "callSuit": "Call {s}",
+  "evalBest": "Best: {label} (EV {ev})",
+  "evalTricksUnit": "{n}t",
+  "evalTag_canadianForced": "Forced Alone",
+  "evalTag_recommended": "Recommended",
+  "evalTag_risky": "Risky",
+  "evalTag_loner": "Go Alone",
+  "evalTag_safe": "Safe",
+  "evalTag_keepBower": "Keep Bower",
+  "evalTag_createVoid": "Create Void",
+  "evalTag_trim": "Trim",
+  "evalTag_strong": "Strong",
+  "evalTag_forced": "Forced",
+  "evalTag_playable": "Playable",
+  "evalTag_exact": "Exact",
+  "evalTag_rightBower": "Right Bower",
+  "evalTag_leftBower": "Left Bower",
+  "evalTag_trumpIn": "Trump In"
 };
 
 const _overrides = {
@@ -1410,7 +1448,7 @@ const _overrides = {
     "accept": "同意", "decline": "拒絕", "undoDeclined": "對方拒絕了悔棋請求。",
     "undoDone": "已悔棋。", "redoDone": "已前進。", "nothingToUndo": "沒有可悔棋的步驟。", "nothingToForward": "沒有可前進的步驟。",
     "playMode": "對戰模式", "assistPolicy": "電腦輔助", "assistOff": "關閉", "assistAll": "全員", "assistSeat0": "僅南家",
-    "p2pCryptoNote": "零信任 Mental Poker（SRA）24/32 張加密：Mode A 發 5×4 私牌＋Mode B 翻開第 21 張候選明牌，局後公開金鑰驗牌。",
+    "p2pCryptoNote": "房主端 257-bit SRA 密碼學洗牌（24/32 張）：發 5×4 私牌並翻開第 21 張候選明牌，局後將完整證明包送交客端獨立驗證公平性。",
     "createRoom": "建立房間", "joinRoom": "加入", "spectate": "觀戰", "transportLabel": "連線通道",
     "transportWebrtc": "WebRTC（PeerJS Cloud）", "transportLocal": "同瀏覽器多分頁測試",
     "leaveToAi": "離開（AI 接手）", "disconnect": "關閉房間", "enterRoomCode": "請輸入 4 碼房號。",
@@ -1437,8 +1475,38 @@ const _overrides = {
     "helpScoring": "單打與計分：叫王方贏 3–4 墩 +1、搭檔全贏 5 墩 +2、單打獨鬥（隊友蓋牌旁觀）全贏 5 墩 +4；只贏 ≤2 墩即被反殺，防守方 +2（可選反殺單打 +4 變體）。先達目標分獲勝。",
     "helpUndo": "悔棋規則：跟電腦對戰隨時無條件同意悔棋；真人之間（同機傳玩或線上 P2P）採請求→對方同意或拒絕。",
     "helpEval": "即時評估（◎ 評估）：嚴守僅依公開資訊、叫王歷程、斷門推論與自身手牌運算（絕不偷窺暗牌與底牌）。L6 採用 CRN 搭配全 5 墩 Alpha-Beta 精確雙明手搜尋。",
-    "helpCrypto": "Mental Poker 加密：線上模式採用 257-bit SRA 可交換加密（Mode A 發 5×4 私牌＋Mode B 翻開第 21 張候選明牌），局後公開金鑰供客戶端驗牌。",
-    "helpLeisure": "純休閒免費娛樂：全遊戲僅使用虛擬分數，絕無真錢交易、儲值、兌換或賭博導流。"
+    "helpCrypto": "Mental Poker 加密：線上房間採房主端 257-bit SRA 密碼學洗牌（5×4 私牌＋第 21 張候選明牌），局後自動將驗證證明包送交客端重算驗證發牌公平性。",
+    "helpLeisure": "純休閒免費娛樂：全遊戲僅使用虛擬分數，絕無真錢交易、儲值、兌換或賭博導流。",
+    "confirmNewRound": "確認重開？",
+    "confirmNewRoundToast": "3 秒內再點一次確認重新發牌。",
+    "confirmResetScores": "確認歸零？",
+    "confirmResetScoresToast": "3 秒內再點一次確認歸零累計戰績。",
+    "ruleStickShort": "強制莊叫",
+    "ruleCanadianShort": "加拿大單打",
+    "trickProgress": "第 {n}/{total} 墩",
+    "kittyCount": "底牌：{n} 張",
+    "trackerSummaryText": "已出 {played} · 未知 {unseen}",
+    "bidRoundShort": "第{n}輪",
+    "passShort": "跳過",
+    "trickShort": "第{n}墩",
+    "callSuit": "叫王 {s}",
+    "evalBest": "最佳：{label}（期望 {ev}）",
+    "evalTricksUnit": "{n} 墩",
+    "evalTag_canadianForced": "強制單打",
+    "evalTag_recommended": "推薦",
+    "evalTag_risky": "高風險",
+    "evalTag_loner": "適合單打",
+    "evalTag_safe": "穩健",
+    "evalTag_keepBower": "保留傑克",
+    "evalTag_createVoid": "製造斷門",
+    "evalTag_trim": "清理散牌",
+    "evalTag_strong": "強牌",
+    "evalTag_forced": "強制叫王",
+    "evalTag_playable": "可叫",
+    "evalTag_exact": "精算",
+    "evalTag_rightBower": "正傑克",
+    "evalTag_leftBower": "副傑克",
+    "evalTag_trumpIn": "王牌切吃"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1476,7 +1544,37 @@ const _overrides = {
     "copy": "复制", "downloadTxt": "下载 .txt", "loadRecord": "载入粘贴牌谱", "copied": "已复制！",
     "copyLink": "复制链接", "copyRecord": "复制牌谱", "nativeShare": "系统分享",
     "outcomeMade": "叫王成功（+1 分）", "outcomeMarch": "全赢 5 墩 March（+2 分）", "outcomeLoneMarch": "单打全赢 5 墩（+4 分）",
-    "outcomeEuchred": "反杀成功 Euchred！防守方 +{pts} 分", "outcomeMisdeal": "流局重发（全员 Pass）"
+    "outcomeEuchred": "反杀成功 Euchred！防守方 +{pts} 分", "outcomeMisdeal": "流局重发（全员 Pass）",
+    "confirmNewRound": "确认重开？",
+    "confirmNewRoundToast": "3 秒内再点一次确认重新发牌。",
+    "confirmResetScores": "确认归零？",
+    "confirmResetScoresToast": "3 秒内再点一次确认归零累计战绩。",
+    "ruleStickShort": "强制庄叫",
+    "ruleCanadianShort": "加拿大单打",
+    "trickProgress": "第 {n}/{total} 墩",
+    "kittyCount": "底牌：{n} 张",
+    "trackerSummaryText": "已出 {played} · 未知 {unseen}",
+    "bidRoundShort": "第{n}轮",
+    "passShort": "跳过",
+    "trickShort": "第{n}墩",
+    "callSuit": "叫王 {s}",
+    "evalBest": "最佳：{label}（期望 {ev}）",
+    "evalTricksUnit": "{n} 墩",
+    "evalTag_canadianForced": "强制单打",
+    "evalTag_recommended": "推荐",
+    "evalTag_risky": "高风险",
+    "evalTag_loner": "适合单打",
+    "evalTag_safe": "稳健",
+    "evalTag_keepBower": "保留杰克",
+    "evalTag_createVoid": "制造断门",
+    "evalTag_trim": "清理散牌",
+    "evalTag_strong": "强牌",
+    "evalTag_forced": "强制叫王",
+    "evalTag_playable": "可叫",
+    "evalTag_exact": "精算",
+    "evalTag_rightBower": "正杰克",
+    "evalTag_leftBower": "副杰克",
+    "evalTag_trumpIn": "王牌切吃"
   },
   "ja": { "name": "日本語", "appTitle": "ユーカー", "help": "ヘルプ", "share": "共有", "undo": "↶ 待った", "forward": "↷ 進む", "evalBtn": "◎ 評価", "newRound": "↺ 新規", "modeMenu": "☰ モード", "tabTable": "卓", "tabTracker": "記牌", "tabRecord": "記録", "tabEval": "評価", "play": "出す", "discardAction": "捨てる", "passCall": "パス", "orderUp": "ピック要求", "goAlone": "★ 一人勝負", "updates": "更新するには「アップデートを確認してインストール」を選択してください。", "checkUpdate": "アップデートを確認してインストール" },
   "ko": { "name": "한국어", "appTitle": "유커", "help": "도움말", "share": "공유", "undo": "↶ 무르기", "forward": "↷ 앞으로", "evalBtn": "◎ 평가", "newRound": "↺ 새 판", "modeMenu": "☰ 모드", "tabTable": "테이블", "tabTracker": "카드표", "tabRecord": "기록", "tabEval": "평가", "play": "내기", "discardAction": "버리기", "passCall": "패스", "orderUp": "오더 업", "goAlone": "★ 혼자 치기", "updates": "설치된 앱을 업데이트하려면 “업데이트 확인 및 설치”를 선택하세요.", "checkUpdate": "업데이트 확인 및 설치" },
@@ -4726,6 +4824,8 @@ if (typeof module !== 'undefined' && module.exports) {
       const rows = [
         {
           action: 'order',
+          suit: trump,
+          isSelfDealer,
           alone: false,
           label: (isSelfDealer ? 'Pick Up ' : 'Order Up ') + SUIT_SYMBOLS[trump],
           ev: mustAlone ? -99 : orderEv,
@@ -4733,6 +4833,8 @@ if (typeof module !== 'undefined' && module.exports) {
         },
         {
           action: 'order',
+          suit: trump,
+          isSelfDealer,
           alone: true,
           label: (isSelfDealer ? 'Pick Up ' : 'Order Up ') + SUIT_SYMBOLS[trump] + ' ★Alone',
           ev: aloneEv,
@@ -5006,6 +5108,8 @@ if (typeof module !== 'undefined' && module.exports) {
   let curtainRevealedForSeat = -1;
   let lastEvalSnapshot = null;
   let toastTimer = null;
+  let newRoundConfirmTimer = null;
+  let resetScoreConfirmTimer = null;
   let controllerEpoch = 0;
 
   // P2P Runtime State
@@ -5015,6 +5119,7 @@ if (typeof module !== 'undefined' && module.exports) {
   let p2pMySeat = 0;
   let p2pPeerSeats = new Map();
   let p2pCryptoVerifiedText = '';
+  let p2pRoundProof = null;
   let p2pReconnectTimers = new Map();
   let p2pSyncedSeq = -1;
   let p2pSyncedRound = -1;
@@ -5217,6 +5322,7 @@ if (typeof module !== 'undefined' && module.exports) {
     lastEvalSnapshot = null;
     curtainRevealedForSeat = -1;
     pendingP2PAction = false;
+    if (playMode === 'p2p' && p2pIsHost) broadcastP2PState();
     renderAll();
     showToast(t('undoDone'));
   }
@@ -5295,12 +5401,74 @@ if (typeof module !== 'undefined' && module.exports) {
     }
   }
 
+  function disarmNewRoundConfirm() {
+    if (newRoundConfirmTimer) { clearTimeout(newRoundConfirmTimer); newRoundConfirmTimer = null; }
+    for (const id of ['newRoundBtn', 'mqNewBtn']) {
+      const btn = $(id);
+      if (btn) {
+        btn.classList.remove('confirm-armed');
+        btn.textContent = t('newRound');
+      }
+    }
+  }
+
+  function requestNewRoundWithConfirm() {
+    const midRound = Boolean(state && state.phase !== 'roundEnd' && state.phase !== 'misdeal');
+    if (!midRound || newRoundConfirmTimer) {
+      disarmNewRoundConfirm();
+      startNewRound();
+      return;
+    }
+    for (const id of ['newRoundBtn', 'mqNewBtn']) {
+      const btn = $(id);
+      if (btn) {
+        btn.classList.add('confirm-armed');
+        btn.textContent = t('confirmNewRound');
+      }
+    }
+    showToast(t('confirmNewRoundToast'), 3000);
+    newRoundConfirmTimer = setTimeout(disarmNewRoundConfirm, 3000);
+  }
+
+  function disarmResetScoreConfirm() {
+    if (resetScoreConfirmTimer) { clearTimeout(resetScoreConfirmTimer); resetScoreConfirmTimer = null; }
+    const btn = $('resetScoreBtn');
+    if (btn) {
+      btn.classList.remove('confirm-armed');
+      btn.textContent = t('resetScores');
+    }
+  }
+
+  function requestResetScoreWithConfirm() {
+    if (!resetScoreConfirmTimer) {
+      const btn = $('resetScoreBtn');
+      if (btn) {
+        btn.classList.add('confirm-armed');
+        btn.textContent = t('confirmResetScores');
+      }
+      showToast(t('confirmResetScoresToast'), 3000);
+      resetScoreConfirmTimer = setTimeout(disarmResetScoreConfirm, 3000);
+      return;
+    }
+    disarmResetScoreConfirm();
+    const isMulti = isMultiMode();
+    saveScore(isMulti, { schemaVersion: SCHEMA_VERSION, points: [0, 0], matchesWon: [0, 0], rounds: 0, euchres: [0, 0] });
+    matchScores = [0, 0];
+    if (state) state.matchScores = [0, 0];
+    renderScoreboard();
+    showToast(t('resetScores'));
+  }
+
   // ---- Round Lifecycle ----
   function startNewRound(opts) {
     clearTimers();
+    disarmNewRoundConfirm();
     displayTrickOverride = null;
     const o = opts || {};
-    if (!o.keepPuzzle) activePuzzle = null;
+    if (!o.keepPuzzle) {
+      activePuzzle = null;
+      if (playMode === 'puzzle') playMode = 'solo';
+    }
     if (o.resetMatch) {
       matchScores = [0, 0];
       roundNumber = 1;
@@ -5320,6 +5488,7 @@ if (typeof module !== 'undefined' && module.exports) {
     }
 
     p2pCryptoVerifiedText = '';
+    p2pRoundProof = null;
     if (o.customState) {
       state = o.customState;
       matchScores = state.matchScores.slice();
@@ -5372,6 +5541,7 @@ if (typeof module !== 'undefined' && module.exports) {
         deal: { hands, upcard, kitty }
       });
       // Set verification text AFTER createRound / state reset so it is never cleared!
+      p2pRoundProof = proof;
       p2pCryptoVerifiedText = verified.ok ? t('cryptoVerified', { n: deckSize }) : '';
       // Mid-round: store boolean only (never retain unencrypted deckOrder on state)
       state.cryptoProof = { ok: Boolean(verified.ok) };
@@ -5403,6 +5573,7 @@ if (typeof module !== 'undefined' && module.exports) {
         tricksWon: state.tricksWon, playedCards: state.playedCards,
         voidSuits: state.voidSuits, result: state.result, matchWinner: state.matchWinner,
         cryptoText: p2pCryptoVerifiedText,
+        cryptoProofBundle: isRoundDone ? p2pRoundProof : null,
         hands: isRoundDone ? state.hands : null,
         initialHands: isRoundDone ? state.initialHands : null,
         kitty: isRoundDone ? state.kitty : null,
@@ -5711,6 +5882,29 @@ if (typeof module !== 'undefined' && module.exports) {
     renderPuzzleBanner();
   }
 
+  function formatEvalCandidateLabel(c) {
+    if (!c) return '';
+    if (c.card != null) return EC.formatCard(c.card);
+    if (c.action === 'pass') return t('passCall');
+    if (c.action === 'order') {
+      const base = c.isSelfDealer ? t('pickUp') : t('orderUp');
+      const s = c.suit != null ? (' ' + suitSym(c.suit)) : '';
+      return base + s + (c.alone ? (' ★ ' + t('tagAlone')) : '');
+    }
+    if (c.action === 'call') {
+      const base = t('callSuit', { s: suitSym(c.suit) });
+      return base + (c.alone ? (' ★ ' + t('tagAlone')) : '');
+    }
+    return c.label || '';
+  }
+
+  function formatEvalTag(tag) {
+    if (!tag) return '';
+    const key = 'evalTag_' + tag;
+    const dict = messages[lang] || messages.en;
+    return dict[key] || messages.en[key] || tag;
+  }
+
   function renderHeader() {
     const badge = $('modeBadge');
     if (badge) {
@@ -5719,17 +5913,33 @@ if (typeof module !== 'undefined' && module.exports) {
     }
     const evalBtn = $('evalToggleBtn');
     if (evalBtn) evalBtn.setAttribute('aria-pressed', String(evalEnabled));
+    const mqEval = $('mqEvalBtn');
+    if (mqEval) mqEval.setAttribute('aria-pressed', String(evalEnabled));
     const undoBtn = $('undoBtn');
     const redoBtn = $('redoBtn');
     const mqUndo = $('mqUndoBtn');
-    if (undoBtn) undoBtn.disabled = undoStack.length === 0;
+    const canClientRequestUndo = playMode === 'p2p' && !p2pIsHost && Boolean(state && (state.bids1.length > 0 || state.bids2.length > 0 || state.playedCards.length > 0));
+    const undoDisabled = !canClientRequestUndo && undoStack.length === 0;
+    if (undoBtn) undoBtn.disabled = undoDisabled;
     if (redoBtn) redoBtn.disabled = redoStack.length === 0;
-    if (mqUndo) mqUndo.disabled = undoStack.length === 0;
+    if (mqUndo) mqUndo.disabled = undoDisabled;
   }
 
   function renderMetaBar() {
     const r = state.rules;
-    $('ruleTag').textContent = `${r.deckSize === 32 ? '32' : '24'} · ${t('firstTo', { n: r.targetScore })}${r.stickTheDealer ? ' · StD' : ''}${r.canadianLoner ? ' · CA' : ''}`;
+    const ruleParts = [r.deckSize === 32 ? '32' : '24', t('firstTo', { n: r.targetScore })];
+    const fullParts = [r.deckSize === 32 ? t('deck32Label') : t('deck24Label'), t('firstTo', { n: r.targetScore })];
+    if (r.stickTheDealer) {
+      ruleParts.push(t('ruleStickShort'));
+      fullParts.push(t('ruleStickDealer'));
+    }
+    if (r.canadianLoner) {
+      ruleParts.push(t('ruleCanadianShort'));
+      fullParts.push(t('ruleCanadianLoner'));
+    }
+    const rt = $('ruleTag');
+    rt.textContent = ruleParts.join(' · ');
+    rt.title = fullParts.join(' · ');
     $('roundTag').textContent = `${t('roundLabel', { n: state.roundNumber })} · ${t('dealerShort', { s: seatLabel(state.dealer) })}`;
     const tt = $('trumpTag');
     if (state.trump >= 0) {
@@ -5830,14 +6040,17 @@ if (typeof module !== 'undefined' && module.exports) {
     }
 
     $('centerMeta').textContent = state.phase === 'play'
-      ? `Trick ${Math.min(5, state.tricksPlayed.length + (displayTrickOverride ? 0 : 1))}/5`
-      : (state.dealerPickedUp ? `Kitty: ${state.rules.deckSize - 20}` : '');
+      ? t('trickProgress', { n: Math.min(5, state.tricksPlayed.length + (displayTrickOverride ? 0 : 1)), total: 5 })
+      : (state.dealerPickedUp ? t('kittyCount', { n: state.rules.deckSize - 20 }) : '');
 
-    // Mobile Eval 1-line hint bar
+    // Mobile Eval 1-line hint bar (tap to open full Eval tab)
     const meb = $('mobileEvalBar');
-    if (evalEnabled && !isPassCurtainActive() && lastEvalSnapshot && lastEvalSnapshot.summary && state.phase !== 'roundEnd') {
+    if (evalEnabled && !isPassCurtainActive() && lastEvalSnapshot && lastEvalSnapshot.candidates?.length && state.phase !== 'roundEnd') {
+      const best = lastEvalSnapshot.candidates[0];
+      const bestLabel = formatEvalCandidateLabel(best);
+      const evStr = (best.ev >= 0 ? '+' : '') + best.ev.toFixed(2);
       meb.hidden = false;
-      meb.textContent = `◎ ${lastEvalSnapshot.summary.bestLabel} (EV ${lastEvalSnapshot.summary.bestEv >= 0 ? '+' : ''}${lastEvalSnapshot.summary.bestEv})`;
+      meb.textContent = `◎ ${t('evalBest', { label: bestLabel, ev: evStr })}`;
     } else {
       meb.hidden = true;
     }
@@ -5937,9 +6150,12 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   function renderActions() {
+    const actionsRow = $('handActions');
+    const isBidding = state.phase === 'bid1' || state.phase === 'bid2';
+    if (actionsRow) actionsRow.hidden = isBidding;
+
     const act = $('actionBtn');
     const clr = $('clearSelBtn');
-    const hint = $('hintBtn');
     const sortBtn = $('sortBtn');
     sortBtn.textContent = prefs.sortMode === 'suit' ? t('sortSuit') : t('sortRank');
 
@@ -5947,14 +6163,12 @@ if (typeof module !== 'undefined' && module.exports) {
       act.textContent = t('viewResult');
       act.disabled = false;
       clr.disabled = true;
-      hint.disabled = true;
       return;
     }
     if (state.phase === 'misdeal') {
       act.textContent = t('nextRound');
       act.disabled = false;
       clr.disabled = true;
-      hint.disabled = true;
       return;
     }
     const myTurn = isHumanTurn();
@@ -5962,12 +6176,10 @@ if (typeof module !== 'undefined' && module.exports) {
       act.textContent = t('discardAction');
       act.disabled = !myTurn || selectedCard == null;
       clr.disabled = selectedCard == null;
-      hint.disabled = !myTurn;
     } else {
       act.textContent = t('play');
       act.disabled = !(myTurn && state.phase === 'play' && selectedCard != null);
       clr.disabled = selectedCard == null;
-      hint.disabled = !(myTurn && (state.phase === 'play' || state.phase === 'discard' || state.phase === 'bid1' || state.phase === 'bid2'));
     }
   }
 
@@ -6041,7 +6253,7 @@ if (typeof module !== 'undefined' && module.exports) {
       matrix.appendChild(row);
     }
 
-    $('trackerSummary').textContent = `Played ${state.playedCards.length} · Unseen/Kitty ${unseenCount}`;
+    $('trackerSummary').textContent = t('trackerSummaryText', { played: state.playedCards.length, unseen: unseenCount });
     const mw = $('trackerLegendMineWrap');
     if (mw) mw.hidden = hideMine;
 
@@ -6061,10 +6273,10 @@ if (typeof module !== 'undefined' && module.exports) {
     bh.replaceChildren();
     const lines = [];
     if (state.bids1.length) {
-      lines.push('R1: ' + state.bids1.map(b => `${seatLabel(b.seat)}:${b.action === 'pass' ? 'Pass' : (suitSym(EC.suitOf(state.upcard)) + (b.alone ? '★' : ''))}`).join(' · '));
+      lines.push(t('bidRoundShort', { n: 1 }) + ': ' + state.bids1.map(b => `${seatLabel(b.seat)}:${b.action === 'pass' ? t('passShort') : (suitSym(EC.suitOf(state.upcard)) + (b.alone ? '★' : ''))}`).join(' · '));
     }
     if (state.bids2.length) {
-      lines.push('R2: ' + state.bids2.map(b => `${seatLabel(b.seat)}:${b.action === 'pass' ? 'Pass' : (suitSym(b.suit) + (b.alone ? '★' : ''))}`).join(' · '));
+      lines.push(t('bidRoundShort', { n: 2 }) + ': ' + state.bids2.map(b => `${seatLabel(b.seat)}:${b.action === 'pass' ? t('passShort') : (suitSym(b.suit) + (b.alone ? '★' : ''))}`).join(' · '));
     }
     for (const ln of lines) {
       const d = document.createElement('div');
@@ -6080,7 +6292,7 @@ if (typeof module !== 'undefined' && module.exports) {
     for (const tr of state.tricksPlayed) {
       const li = document.createElement('li');
       const plays = tr.cards.map(c => `${seatLabel(c.seat)}:${EC.formatCard(c.card)}`).join(' → ');
-      li.textContent = `T${tr.trickNo}: ${plays} [${seatLabel(tr.winner)}]`;
+      li.textContent = `${t('trickShort', { n: tr.trickNo })}: ${plays} [${seatLabel(tr.winner)}]`;
       ol.appendChild(li);
     }
   }
@@ -6111,15 +6323,28 @@ if (typeof module !== 'undefined' && module.exports) {
       return;
     }
     body.replaceChildren();
+    const best = lastEvalSnapshot.candidates[0];
+    const bestLabel = formatEvalCandidateLabel(best);
+    const bestEvStr = (best.ev >= 0 ? '+' : '') + best.ev.toFixed(2);
     const sum = document.createElement('div');
     sum.className = 'eval-summary-box';
-    sum.textContent = `Best: ${lastEvalSnapshot.summary.bestLabel} (EV ${lastEvalSnapshot.summary.bestEv >= 0 ? '+' : ''}${lastEvalSnapshot.summary.bestEv})`;
+    sum.textContent = t('evalBest', { label: bestLabel, ev: bestEvStr });
     body.appendChild(sum);
     lastEvalSnapshot.candidates.forEach((c, idx) => {
       const row = document.createElement('div');
       row.className = 'eval-row' + (idx === 0 ? ' best' : '');
-      const extra = c.expTricks != null ? ` · ${c.expTricks.toFixed(1)}t` : '';
-      row.innerHTML = `<span>${c.label}${extra}</span><span class="eval-tag">${c.tag}</span><span class="eval-ev">${c.ev >= 0 ? '+' : ''}${c.ev.toFixed(2)}</span>`;
+      const lbl = formatEvalCandidateLabel(c);
+      const extra = c.expTricks != null ? (' · ' + t('evalTricksUnit', { n: c.expTricks.toFixed(1) })) : '';
+      const tagText = formatEvalTag(c.tag);
+      const spLabel = document.createElement('span');
+      spLabel.textContent = lbl + extra;
+      const spTag = document.createElement('span');
+      spTag.className = 'eval-tag';
+      spTag.textContent = tagText;
+      const spEv = document.createElement('span');
+      spEv.className = 'eval-ev';
+      spEv.textContent = (c.ev >= 0 ? '+' : '') + c.ev.toFixed(2);
+      row.append(spLabel, spTag, spEv);
       body.appendChild(row);
     });
   }
@@ -6271,7 +6496,8 @@ if (typeof module !== 'undefined' && module.exports) {
           if (isHost) {
             playMode = 'p2p';
             p2pMySeat = 0;
-            seatKinds = ['human', 'ai', 'ai', 'ai'];
+            // Preserve user's #seatConfigBox choices while ensuring host seat 0 is human
+            seatKinds[0] = 'human';
             startNewRound({ resetMatch: true });
           }
         } else {
@@ -6370,7 +6596,16 @@ if (typeof module !== 'undefined' && module.exports) {
       if (!Array.isArray(msg.state.initialHands)) state.initialHands = [[], [], [], []];
       if (!Array.isArray(msg.state.kitty)) state.kitty = [];
       if (!Array.isArray(msg.state.initialKitty)) state.initialKitty = [];
-      if (msg.state.cryptoText) p2pCryptoVerifiedText = msg.state.cryptoText;
+      if (msg.state.cryptoProofBundle && MP && typeof MP.verifyProofBundle === 'function') {
+        try {
+          const check = MP.verifyProofBundle(msg.state.cryptoProofBundle);
+          p2pCryptoVerifiedText = check && check.ok ? t('cryptoVerified', { n: state.rules.deckSize }) : '';
+        } catch {
+          p2pCryptoVerifiedText = '';
+        }
+      } else if (msg.state.cryptoText) {
+        p2pCryptoVerifiedText = msg.state.cryptoText;
+      }
       renderAll();
       return;
     }
@@ -6400,16 +6635,20 @@ if (typeof module !== 'undefined' && module.exports) {
       }
     } else if (msg.type === 'undo_request') {
       if (p2pIsHost && (!Number.isInteger(p2pPeerSeats.get(fromPeer)))) return;
+      if (p2pIsHost && !undoStack.length) {
+        transport?.broadcast({ type: 'undo_response', accept: false, empty: true });
+        return;
+      }
       $('undoReqDesc').textContent = t('undoRequestDesc', { name: seatLabel(msg.fromSeat) });
       $('undoReqDialog').showModal();
     } else if (msg.type === 'undo_response') {
       if (p2pIsHost && (!Number.isInteger(p2pPeerSeats.get(fromPeer)))) return;
       pendingP2PAction = false;
       if (msg.accept) {
-        if (p2pIsHost) { performUndo(); broadcastP2PState(); }
+        if (p2pIsHost) { performUndo(); }
         else showToast(t('undoDone'));
       } else {
-        showToast(t('undoDeclined'));
+        showToast(msg.empty ? t('nothingToUndo') : t('undoDeclined'));
       }
     }
   }
@@ -6549,19 +6788,13 @@ if (typeof module !== 'undefined' && module.exports) {
     $('redoBtn').onclick = performForward;
     $('evalToggleBtn').onclick = toggleEval;
     $('mqEvalBtn').onclick = toggleEval;
-    $('newRoundBtn').onclick = () => startNewRound();
-    $('mqNewBtn').onclick = () => startNewRound();
+    $('newRoundBtn').onclick = requestNewRoundWithConfirm;
+    $('mqNewBtn').onclick = requestNewRoundWithConfirm;
     $('modeBtn').onclick = openModeDialog;
     $('mqModeBtn').onclick = openModeDialog;
+    $('mobileEvalBar').onclick = () => switchSideOrMobileTab('eval');
 
-    $('resetScoreBtn').onclick = () => {
-      const isMulti = isMultiMode();
-      saveScore(isMulti, { schemaVersion: SCHEMA_VERSION, points: [0, 0], matchesWon: [0, 0], rounds: 0, euchres: [0, 0] });
-      matchScores = [0, 0];
-      if (state) state.matchScores = [0, 0];
-      renderScoreboard();
-      showToast(t('resetScores'));
-    };
+    $('resetScoreBtn').onclick = requestResetScoreWithConfirm;
 
     // Undo dialog responses
     $('undoAcceptBtn').onclick = () => {
@@ -6569,7 +6802,6 @@ if (typeof module !== 'undefined' && module.exports) {
       if (playMode === 'p2p' && transport) {
         if (p2pIsHost) {
           performUndo();
-          broadcastP2PState();
           transport.broadcast({ type: 'undo_response', accept: true });
         } else {
           transport.broadcast({ type: 'undo_response', accept: true });
@@ -6622,15 +6854,6 @@ if (typeof module !== 'undefined' && module.exports) {
       savePrefs();
       renderPlayerHand();
       renderActions();
-    };
-    $('hintBtn').onclick = () => {
-      if (!isHumanTurn() || isPassCurtainActive()) return;
-      const vs = viewerSeat();
-      if (!canUseEvalForSeat(vs)) { showToast(t('evalDisabledMulti')); return; }
-      evalEnabled = true;
-      computeEval(vs);
-      renderAll();
-      if (lastEvalSnapshot?.summary) showToast(`◎ ${lastEvalSnapshot.summary.bestLabel}`);
     };
     $('puzzleHintBtn').onclick = () => {
       if (activePuzzle) showToast(activePuzzle.hint[lang] || activePuzzle.hint.en, 4200);
@@ -6752,6 +6975,8 @@ if (typeof module !== 'undefined' && module.exports) {
 
   // ---- Boot ----
   function boot() {
+    const verEl = $('version');
+    if (verEl && typeof RELEASE === 'string') verEl.textContent = RELEASE + ' by TaiOne';
     applyAppearance();
     initLanguageSelect();
     wireEvents();

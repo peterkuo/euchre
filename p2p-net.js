@@ -53,6 +53,7 @@
         allHands: null,
         knownDiscard: null,
         cryptoProof: null,
+        cryptoProofBundle: null,
         seed: null,
         deck: null,
         deckOrder: null,

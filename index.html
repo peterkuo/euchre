@@ -36,7 +36,7 @@
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Euchre Classic</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -187,10 +187,9 @@
 
             <div id="playerHand" class="player-hand" role="group" aria-label="Your hand"></div>
 
-            <!-- Action Row -->
-            <div class="hand-actions">
+            <!-- Action Row (hidden during bidding phases so bidding controls occupy the thumb zone) -->
+            <div id="handActions" class="hand-actions">
               <button id="actionBtn" type="button" class="act-btn primary" data-text="play">Play</button>
-              <button id="hintBtn" type="button" class="act-btn" data-text="hint">Hint</button>
               <button id="sortBtn" type="button" class="act-btn" data-text="sortSuit">By Suit</button>
               <button id="clearSelBtn" type="button" class="act-btn subtle" data-text="deselect">Clear</button>
             </div>
@@ -198,7 +197,7 @@
             <!-- Compact Mobile Quick Strip (Undo / Eval / New / Mode without tab switch) -->
             <div class="mobile-quick-strip" aria-label="Quick controls">
               <button id="mqUndoBtn" type="button" class="mq-btn" data-text="undo">↶ Undo</button>
-              <button id="mqEvalBtn" type="button" class="mq-btn" data-text="evalBtn">◎ Eval</button>
+              <button id="mqEvalBtn" type="button" class="mq-btn" aria-pressed="false" data-text="evalBtn">◎ Eval</button>
               <button id="mqNewBtn" type="button" class="mq-btn" data-text="newRound">↺ New</button>
               <button id="mqModeBtn" type="button" class="mq-btn" data-text="modeMenu">☰ Mode</button>
             </div>
@@ -357,7 +356,7 @@
           </select>
         </div>
         <div id="p2pLobbyBox" class="p2p-box" hidden>
-          <p class="hint-note" data-text="p2pCryptoNote">Zero-trust Mental Poker (SRA) 24/32-card deal: Mode A deals 5×4 private hands + Mode B flips the 21st candidate upcard. Post-round key proof verifies fairness.</p>
+          <p class="hint-note" data-text="p2pCryptoNote">Host-dealt 257-bit SRA cryptographic shuffle (24/32 cards): deals 5×4 private hands and flips the 21st candidate upcard, then sends the post-round proof bundle to clients for verification.</p>
           <div class="p2p-row">
             <button id="createRoomBtn" type="button" class="act-btn primary" data-text="createRoom">Create Room</button>
             <input id="joinRoomInput" class="text-input room-input" type="text" maxlength="4" placeholder="ABCD" aria-label="Room code">
@@ -382,7 +381,7 @@
       <div class="form-section">
         <h3 data-text="ruleVariants">Rule Variants</h3>
         <div class="seg-row" id="presetSegRow">
-          <button type="button" class="seg-btn active" data-preset="classic" data-text="presetClassic">Classic (24)</option>
+          <button type="button" class="seg-btn active" data-preset="classic" data-text="presetClassic">Classic (24)</button>
           <button type="button" class="seg-btn" data-preset="canadian" data-text="presetCanadian">Canadian</option>
           <button type="button" class="seg-btn" data-preset="deck32" data-text="presetDeck32">32-Card (7–A)</option>
         </div>
