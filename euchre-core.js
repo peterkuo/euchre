@@ -241,9 +241,9 @@
   function createRound(opts) {
     const o = opts || {};
     const rules = normalizeRules(o.rules);
-    const dealer = ((o.dealer != null ? o.dealer : 0) % 4 + 4) % 4;
+    const dealer = Number.isInteger(o.dealer) ? ((o.dealer % 4) + 4) % 4 : 0;
     const matchScores = Array.isArray(o.matchScores) ? [o.matchScores[0] | 0, o.matchScores[1] | 0] : [0, 0];
-    const roundNumber = o.roundNumber != null ? o.roundNumber : 1;
+    const roundNumber = Number.isInteger(o.roundNumber) && o.roundNumber >= 1 ? o.roundNumber : 1;
 
     let hands, upcard, kitty;
     if (o.deal) {
@@ -297,7 +297,11 @@
       result: null,
       matchWinner: -1,
       lastTrick: null,
-      cryptoProof: null
+      cryptoProof: null,
+      seq: 0,
+      controllerEpoch: 0,
+      isRoundActive: true,
+      appliedReqIds: []
     };
   }
 
@@ -328,8 +332,9 @@
       goingAlone: s.goingAlone,
       sittingOutSeat: s.sittingOutSeat,
       tricksPlayed: s.tricksPlayed.map(t => ({
-        trickNo: t.trickNo, leadSeat: t.leadSeat, winner: t.winner,
-        cards: t.cards.map(c => ({ seat: c.seat, card: c.card }))
+        trickNo: t.trickNo, leadSeat: t.leadSeat,
+        cards: t.cards.map(c => ({ seat: c.seat, card: c.card })),
+        winner: t.winner
       })),
       currentTrick: s.currentTrick.map(c => ({ seat: c.seat, card: c.card })),
       tricksWon: s.tricksWon.slice(),
@@ -339,15 +344,20 @@
       result: s.result ? Object.assign({}, s.result) : null,
       matchWinner: s.matchWinner,
       lastTrick: s.lastTrick ? {
-        trickNo: s.lastTrick.trickNo, leadSeat: s.lastTrick.leadSeat, winner: s.lastTrick.winner,
-        cards: s.lastTrick.cards.map(c => ({ seat: c.seat, card: c.card }))
+        trickNo: s.lastTrick.trickNo, leadSeat: s.lastTrick.leadSeat,
+        cards: s.lastTrick.cards.map(c => ({ seat: c.seat, card: c.card })),
+        winner: s.lastTrick.winner
       } : null,
-      cryptoProof: s.cryptoProof
+      cryptoProof: s.cryptoProof ? Object.assign({}, s.cryptoProof) : null,
+      seq: Number.isInteger(s.seq) ? s.seq : 0,
+      controllerEpoch: Number.isInteger(s.controllerEpoch) ? s.controllerEpoch : 0,
+      isRoundActive: s.isRoundActive !== undefined ? Boolean(s.isRoundActive) : (s.phase !== 'roundEnd' && s.phase !== 'misdeal'),
+      appliedReqIds: Array.isArray(s.appliedReqIds) ? s.appliedReqIds.slice() : []
     };
   }
 
   function applyBid1(state, seat, action) {
-    if (state.phase !== 'bid1' || state.turn !== seat) {
+    if (!Number.isInteger(seat) || state.phase !== 'bid1' || state.turn !== seat) {
       throw new Error('Invalid bid1 turn');
     }
     const act = action || { type: 'pass' };
@@ -362,6 +372,7 @@
       } else {
         state.turn = nextSeat(seat);
       }
+      state.seq = (state.seq || 0) + 1;
       return state;
     }
     if (act.type === 'order') {
@@ -379,14 +390,18 @@
       state.hands[state.dealer].push(state.upcard);
       state.phase = 'discard';
       state.turn = state.dealer;
+      state.seq = (state.seq || 0) + 1;
       return state;
     }
     throw new Error('Unknown bid1 action: ' + act.type);
   }
 
   function applyDiscard(state, seat, cardId) {
-    if (state.phase !== 'discard' || seat !== state.dealer || state.turn !== state.dealer) {
+    if (!Number.isInteger(seat) || state.phase !== 'discard' || seat !== state.dealer || state.turn !== state.dealer) {
       throw new Error('Invalid discard turn');
+    }
+    if (typeof cardId !== 'number' || !Number.isInteger(cardId)) {
+      throw new Error('Invalid discard card id');
     }
     const hand = state.hands[state.dealer];
     const idx = hand.indexOf(cardId);
@@ -396,11 +411,12 @@
     state.kitty.push(cardId);
     state.phase = 'play';
     state.turn = nextActiveSeat(state.dealer, state.sittingOutSeat);
+    state.seq = (state.seq || 0) + 1;
     return state;
   }
 
   function applyBid2(state, seat, action) {
-    if (state.phase !== 'bid2' || state.turn !== seat) {
+    if (!Number.isInteger(seat) || state.phase !== 'bid2' || state.turn !== seat) {
       throw new Error('Invalid bid2 turn');
     }
     const act = action || { type: 'pass' };
@@ -413,17 +429,19 @@
       if (state.bidTurnCount >= 4) {
         state.phase = 'misdeal';
         state.turn = -1;
+        state.isRoundActive = false;
         state.result = { winnerTeam: -1, points: 0, outcome: 'misdeal', euchred: false, makerTricks: 0 };
       } else {
         state.turn = nextSeat(seat);
       }
+      state.seq = (state.seq || 0) + 1;
       return state;
     }
     if (act.type === 'call') {
-      const suit = Number(act.suit);
-      if (!Number.isInteger(suit) || suit < 0 || suit > 3 || suit === state.turnedDownSuit) {
+      if (typeof act.suit !== 'number' || !Number.isInteger(act.suit) || act.suit < 0 || act.suit > 3 || act.suit === state.turnedDownSuit) {
         throw new Error('Invalid trump suit in round 2');
       }
+      const suit = act.suit;
       const alone = Boolean(act.alone);
       state.bids2.push({ seat, action: 'call', suit, alone });
       state.trump = suit;
@@ -433,14 +451,18 @@
       state.sittingOutSeat = alone ? partnerOf(seat) : -1;
       state.phase = 'play';
       state.turn = nextActiveSeat(state.dealer, state.sittingOutSeat);
+      state.seq = (state.seq || 0) + 1;
       return state;
     }
     throw new Error('Unknown bid2 action: ' + act.type);
   }
 
   function applyPlay(state, seat, cardId) {
-    if (state.phase !== 'play' || state.turn !== seat) {
+    if (!Number.isInteger(seat) || state.phase !== 'play' || state.turn !== seat) {
       throw new Error('Invalid play turn');
+    }
+    if (typeof cardId !== 'number' || !Number.isInteger(cardId)) {
+      throw new Error('Invalid play card id');
     }
     const legal = getLegalCards(state, seat);
     if (legal.indexOf(cardId) === -1) {
@@ -486,11 +508,62 @@
         else if (state.matchScores[1] >= state.rules.targetScore) state.matchWinner = 1;
         state.phase = 'roundEnd';
         state.turn = -1;
+        state.isRoundActive = false;
       } else {
         state.turn = winner;
       }
     } else {
       state.turn = nextActiveSeat(seat, state.sittingOutSeat);
+    }
+    state.seq = (state.seq || 0) + 1;
+    return state;
+  }
+
+  function advanceControllerEpoch(state) {
+    if (!state || typeof state !== 'object') return state;
+    state.controllerEpoch = (state.controllerEpoch || 0) + 1;
+    state.seq = (state.seq || 0) + 1;
+    return state;
+  }
+
+  // Unified guarded action dispatcher: reqId idempotency, roundNumber, seq & controllerEpoch checked BEFORE terminal phase.
+  function applyAction(state, envelope) {
+    if (!state || !envelope || typeof envelope !== 'object') return state;
+    if (!Array.isArray(state.appliedReqIds)) state.appliedReqIds = [];
+    if (envelope.reqId && state.appliedReqIds.indexOf(envelope.reqId) !== -1) {
+      return state;
+    }
+    if (envelope.roundNumber !== undefined && envelope.roundNumber !== state.roundNumber) {
+      return state;
+    }
+    if (typeof envelope.seq === 'number' && Number.isFinite(envelope.seq) && envelope.seq < (state.seq || 0)) {
+      return state;
+    }
+    if (typeof envelope.controllerEpoch === 'number' && Number.isFinite(envelope.controllerEpoch) && envelope.controllerEpoch < (state.controllerEpoch || 0)) {
+      return state;
+    }
+    if (state.phase === 'roundEnd' || state.phase === 'misdeal') {
+      return state;
+    }
+    const seat = envelope.seat !== undefined ? envelope.seat : state.turn;
+    if (!Number.isInteger(seat) || seat < 0 || seat > 3 || seat !== state.turn) {
+      return state;
+    }
+    const kind = envelope.kind || state.phase;
+    if (kind === 'bid1') {
+      applyBid1(state, seat, envelope.action || envelope);
+    } else if (kind === 'discard') {
+      applyDiscard(state, seat, envelope.card);
+    } else if (kind === 'bid2') {
+      applyBid2(state, seat, envelope.action || envelope);
+    } else if (kind === 'play') {
+      applyPlay(state, seat, envelope.card);
+    } else {
+      throw new Error('Unknown action kind: ' + kind);
+    }
+    if (envelope.reqId) {
+      state.appliedReqIds.push(envelope.reqId);
+      if (state.appliedReqIds.length > 64) state.appliedReqIds.shift();
     }
     return state;
   }
@@ -558,6 +631,17 @@
       matchWinner: state.matchWinner,
       allHands: isRoundDone ? state.hands.map(h => h.slice()) : null
     };
+  }
+
+  function sanitizeStateForPlayer(state, seat) {
+    const safe = getVisibleState(state, seat);
+    safe.seq = Number.isInteger(state.seq) ? state.seq : 0;
+    safe.controllerEpoch = Number.isInteger(state.controllerEpoch) ? state.controllerEpoch : 0;
+    safe.isRoundActive = state.isRoundActive !== undefined ? Boolean(state.isRoundActive) : (state.phase !== 'roundEnd' && state.phase !== 'misdeal');
+    for (const key of ['hands', 'initialHands', 'kitty', 'initialKitty', 'dealerDiscardCard', 'cryptoProof', 'seed', 'deck', 'deckOrder', 'appliedReqIds', 'playSequence', 'lastDrawnUid', 'undoStack', 'redoStack']) {
+      delete safe[key];
+    }
+    return safe;
   }
 
   // Export & Import EUCHRE-RECORD v1
@@ -1165,7 +1249,10 @@
     applyDiscard,
     applyBid2,
     applyPlay,
+    advanceControllerEpoch,
+    applyAction,
     getVisibleState,
+    sanitizeStateForPlayer,
     exportRecord,
     importRecord,
     PUZZLES

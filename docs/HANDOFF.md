@@ -51,3 +51,16 @@ node tools/test-e2e-edge.mjs
 ## 已知限制與待實機項目
 - 尚未建倉推送 GitHub Pages（待冷卻後執行上方一鍵補發布指令）。
 - 待實機驗證 iPhone/iPad Safari 與 Android Chrome 加入主畫面、跨網 WebRTC（PeerJS Cloud）實連、Pages 上線後 GoatCounter 實際入帳。
+
+## 七點式靜態審查與 1,000 局本機壓測（2026-12-26）
+- **修復範圍**（最小局部 Diff，涵蓋 `euchre-core.js`、`p2p-net.js`、`app.js`，共修復 14 項）：
+  - `euchre-core.js`：補齊 `seq`/`controllerEpoch`/`isRoundActive`/`appliedReqIds`、`advanceControllerEpoch`、終局前置驗證之 `applyAction` 與 `sanitizeStateForPlayer`；封堵 `applyBid2` 將 `null`/`''`/`false` 強轉 `0`（梅花）及非整數座位／牌號；修復 `cloneState` 與 `applyPlay` 在 `tricksPlayed`/`lastTrick` 鍵序不一致導致之序列化比對差異。
+  - `p2p-net.js`：`filterForSpectator` 內建 `mp_card_key` 過濾（不依賴全域 `MentalPoker`）並清除 `initialHands`/`initialKitty`/`allHands`/`knownDiscard`/`cryptoProof`/`seed`/`deck`/`deckOrder`/`appliedReqIds`/`lastDrawnUid` 側通道；`close()` 清理 `heartbeatTimer`/`seenMsgIds` 與延遲關閉計時器。
+  - `app.js`：集中式 `cleanup()` 與 per-seat `p2pReconnectTimers`（含離房／切模式重設與 `pagehide`）；`aiTimer`/`trickHoldTimer` 先清後設並綁定 `(controllerEpoch, roundNumber, seq)`；局中 `state.cryptoProof` 僅存 `{ ok }` 不留 `deckOrder`；P2P 房主驗證 `fromPeer -> senderSeat` 並以 `try/catch` 走 `EC.applyAction`；客端補 `reqId` 防連點、`p2pSyncedRound`/`p2pSyncedSeq` 單調防亂序、未知他家暗牌改填 `-1`（避開 `0=♣A`）、先發 `state_sync` 後發 `private_hand` 避免換局漏手牌、`roundEnd`/`misdeal` 同步真實 `initialHands`/`initialKitty`；Undo/Redo 遞增 `seq`/`controllerEpoch` 並於 P2P 由房主廣播；同機 `#passCurtain` 同步遮蔽 Eval（桌機側欄／手機提示條／按鈕）。
+- **驗收結果**：
+  - `node tools/state-test.mjs`：`PASS: [euchre] 1000 games, 0 errors`（含 10% 重複 `reqId`、10% 舊 `seq` 亂序、5% 重連 `controllerEpoch` 切換、每 5 步序列化與資訊隔離、24/32 張牌守恆、每 100 局記憶體穩定、`EUCHRE-RECORD v1` 50 局往返、強制叫王／偽值花色／終局 `reqId`／無 `MentalPoker` 觀戰過濾單元斷言；`misdeal` 另以獨立斷言覆蓋）。
+  - `node tools/offline.mjs`：已重建。
+  - `node --test tools/verify.mjs`：17/17 PASS。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs C:\projects\webApp\euchre`：0 error(s), 0 warn(s)。
+  - 回歸測試：`test-properties.mjs`、`test-crypto-p2p.mjs`、`test-e2e-edge.mjs`（Edge CDP 雙視窗＋雙分頁 SRA P2P＋`offline.html`）全數 PASS（0 errors）。
+- `[KNOWN_BUGS_CANDIDATE]` [P2P 遮罩佔位碰撞合法牌 ID] 客端重建脫敏手牌時以 `new Array(n).fill(0)` 填充他家暗牌，但 `0` 為合法牌 ID（如 `♣A`）-> 未知牌佔位符一律使用 `-1` 或 `null`，嚴禁使用 `0`（並注意 `cloneState` 與規則建立子物件之欄位順序須一致，以免 `JSON.stringify` 對稱比對失敗）。
