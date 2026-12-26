@@ -79,3 +79,9 @@ node tools/test-e2e-edge.mjs
   - `node ..\webapp-kit\tools\stability-lint.mjs euchre`：0 error(s), 0 warn(s)。
   - `node tools/test-e2e-edge.mjs`：PASS（桌機 1280×800 / 手機 390×844 0px 溢位、QR、P2P、offline.html 0 errors）。
   - `node ..\webapp-kit\tools\stability-smoke.mjs euchre`：PASS（5/5 gates）。
+
+## UI／版面新規範對齊（2026-12-27）
+- **桌機 `>= 960px` 左側 100% 全滿屏大牌桌**：將 `.topbar` 透過 CSS Grid 與 `.workspace { display: contents }` 收進右側欄（`308px–344px`）最上方（零重複 DOM id、不影響手機頂列），並將 `@media (min-width: 960px)` 置於基礎樣式之後；`1280×800` 下左側牌桌頂部對齊且滿高、手牌卡片由 `78px` 自適應放大至 `124px`（`trick-compass` 與 `upcard-slot` 同步比例放大）。
+- **玩家家別／方位標示一致化（18 語系）**：新增 `seatYou`、`teamNSName`、`teamEWName`、`teamWithYou`、`teamOpp` 並補齊 18 語系 `seat0..seat3`（例：`南家（你）` / `South (You)`），同步於牌桌座位、計分板、斷門表、叫王歷程、出牌紀錄與結算明細一致呈現（P2P 客端依實際分配座位標示）。
+- **Pointer-Events 隔離與偽按鈕／結算關閉鍵**：裝飾性牌槽（`.trick-compass`、`.tc-slot`、`.upcard-slot`、`.seat-backs`、`.card-btn svg.pcard-svg`）明確設為 `pointer-events: none`；將 `#evalStatusTag` 由 `<span>` 改為真正可點擊切換評估的 `<button>`；為 `#roundResult` 結算彈窗新增低調 `×` 關閉鍵（`#resultCloseBtn`，手機 44×44px）可先檢視殘餘牌面再決定後續動作；`#mobileEvalBar` 補齊 `role="button" tabindex="0"` 與鍵盤操作。
+- **驗證結果**：已重建 `offline.html`；`verify.mjs` 17/17 PASS；`stability-lint.mjs` 0 error / 0 warn；`test-e2e-edge.mjs` 全項 PASS（桌機 1280×800 全高牌桌 `cardW=124px` / 0px 溢出、手機 390×844 四分頁 / 0px 溢出、方位標示、座標 hit-test、`#evalStatusTag` 切換、結算彈窗 `×` 關閉／重開、P2P 客端自有方位標示、offline.html 0 errors）。

@@ -137,7 +137,30 @@
     }
     return s;
   };
-  const seatLabel = s => t('seat' + s);
+  const seatBaseLabel = s => t('seat' + s);
+  function mySeatIndex() {
+    if (playMode === 'spectate') return -1;
+    if (playMode === 'p2p') return p2pMySeat;
+    if (playMode === 'solo' || playMode === 'puzzle') return 0;
+    const humans = seatKinds.map((k, i) => k === 'human' ? i : -1).filter(i => i >= 0);
+    if (humans.length === 1) return humans[0];
+    if (isPassCurtainActive()) return -1;
+    return viewerSeat();
+  }
+  const seatLabel = s => {
+    const base = seatBaseLabel(s);
+    if (s === mySeatIndex()) return t('seatYou', { seat: base });
+    return base;
+  };
+  function teamLabel(team) {
+    const base = team === 0 ? t('teamNSName') : t('teamEWName');
+    const mine = mySeatIndex();
+    if (mine >= 0) {
+      if ((mine & 1) === team) return t('teamWithYou', { team: base, seat: seatLabel(mine) });
+      return t('teamOpp', { team: base });
+    }
+    return base;
+  }
   const suitSym = s => (s >= 0 && s <= 3 ? EC.SUIT_SYMBOLS[s] : '?');
 
   function showToast(msg, ms) {
@@ -220,6 +243,12 @@
       const key = el.dataset.text;
       if (key && messages[lang][key] != null) el.textContent = t(key);
     });
+    const closeRes = $('resultCloseBtn');
+    if (closeRes) { closeRes.setAttribute('aria-label', t('close')); closeRes.title = t('close'); }
+    const shareEl = $('shareBtn');
+    if (shareEl) { shareEl.setAttribute('aria-label', t('share')); shareEl.title = t('share'); }
+    const helpEl = $('help');
+    if (helpEl) { helpEl.setAttribute('aria-label', t('help')); helpEl.title = t('help'); }
     const sel = $('language');
     if (sel) sel.value = persist === 'auto' ? 'auto' : lang;
     renderLevelSelect();
@@ -357,7 +386,7 @@
     // Pass & Play: pop human-to-human consent dialog
     const dlg = $('undoReqDialog');
     if (!dlg) { performUndo(); return; }
-    $('undoReqDesc').textContent = t('undoRequestDesc', { name: seatLabel(viewerSeat()) });
+    $('undoReqDesc').textContent = t('undoRequestDesc', { name: seatBaseLabel(viewerSeat()) });
     dlg.showModal();
   }
 
@@ -682,7 +711,7 @@
   function showPassCurtain(seat) {
     const el = $('passCurtain');
     if (!el) return;
-    $('curtainTitle').textContent = t('curtainTitle', { name: seatLabel(seat) });
+    $('curtainTitle').textContent = t('curtainTitle', { name: seatBaseLabel(seat) });
     $('curtainDesc').textContent = t('curtainDesc');
     el.hidden = false;
   }
@@ -1183,8 +1212,8 @@
 
     const grid = $('scoreboardGrid');
     grid.innerHTML =
-      `<div class="sb-cell ns"><span class="sb-label">${t('teamNS')}</span><strong class="sb-score">${state.matchScores[0]} / ${state.rules.targetScore}</strong><span class="sb-sub">${t('winsShort', { n: sc.matchesWon[0] })} · +${sc.points[0]} · E:${sc.euchres[0]}</span></div>` +
-      `<div class="sb-cell ew"><span class="sb-label">${t('teamEW')}</span><strong class="sb-score">${state.matchScores[1]} / ${state.rules.targetScore}</strong><span class="sb-sub">${t('winsShort', { n: sc.matchesWon[1] })} · +${sc.points[1]} · E:${sc.euchres[1]}</span></div>`;
+      `<div class="sb-cell ns"><span class="sb-label">${teamLabel(0)}</span><strong class="sb-score">${state.matchScores[0]} / ${state.rules.targetScore}</strong><span class="sb-sub">${t('winsShort', { n: sc.matchesWon[0] })} · +${sc.points[0]} · E:${sc.euchres[0]}</span></div>` +
+      `<div class="sb-cell ew"><span class="sb-label">${teamLabel(1)}</span><strong class="sb-score">${state.matchScores[1]} / ${state.rules.targetScore}</strong><span class="sb-sub">${t('winsShort', { n: sc.matchesWon[1] })} · +${sc.points[1]} · E:${sc.euchres[1]}</span></div>`;
   }
 
   function renderTracker() {
@@ -1294,11 +1323,18 @@
     if (!canUseEvalForSeat(vs)) {
       pill.textContent = t('evalOff');
       pill.classList.remove('on');
+      pill.setAttribute('aria-pressed', 'false');
+      pill.disabled = true;
+      pill.title = t('evalDisabledMulti');
       body.innerHTML = `<p class="eval-empty">${t('evalDisabledMulti')}</p>`;
       return;
     }
+    pill.disabled = false;
     pill.textContent = evalEnabled ? t('evalOn') : t('evalOff');
     pill.classList.toggle('on', evalEnabled);
+    pill.setAttribute('aria-pressed', String(evalEnabled));
+    pill.title = `${t('evalTitle')} — ${evalEnabled ? t('evalOn') : t('evalOff')}`;
+    pill.setAttribute('aria-label', pill.title);
     if (!evalEnabled) {
       body.innerHTML = `<p class="eval-empty">${t('evalPrompt')}</p>`;
       return;
@@ -1356,7 +1392,7 @@
     }
     ov.hidden = false;
     $('resultHeadline').textContent = state.matchWinner >= 0
-      ? t('matchWon', { team: state.matchWinner === 0 ? t('teamNS') : t('teamEW') })
+      ? t('matchWon', { team: teamLabel(state.matchWinner) })
       : outcomeText(state.result);
     $('resultSub').textContent = `${t('trumpLabel', { s: suitSym(state.trump) })} · ${seatLabel(state.makerSeat)} (${state.goingAlone ? t('tagAlone') : t('tagMaker')}) · ${state.tricksWon[0]}-${state.tricksWon[1]}`;
 
@@ -1366,8 +1402,8 @@
 
     $('resultBreakdown').textContent = outcomeText(state.result);
     $('resultScores').innerHTML =
-      `<div class="rs-box"><span>${t('teamNS')}</span><strong>${state.matchScores[0]}</strong></div>` +
-      `<div class="rs-box"><span>${t('teamEW')}</span><strong>${state.matchScores[1]}</strong></div>`;
+      `<div class="rs-box"><span>${teamLabel(0)}</span><strong>${state.matchScores[0]}</strong></div>` +
+      `<div class="rs-box"><span>${teamLabel(1)}</span><strong>${state.matchScores[1]}</strong></div>`;
 
     const sd = $('showdownDetails');
     sd.innerHTML = [0, 1, 2, 3].map(s => {
@@ -1629,7 +1665,7 @@
         transport?.broadcast({ type: 'undo_response', accept: false, empty: true });
         return;
       }
-      $('undoReqDesc').textContent = t('undoRequestDesc', { name: seatLabel(msg.fromSeat) });
+      $('undoReqDesc').textContent = t('undoRequestDesc', { name: seatBaseLabel(msg.fromSeat) });
       $('undoReqDialog').showModal();
     } else if (msg.type === 'undo_response') {
       if (p2pIsHost && (!Number.isInteger(p2pPeerSeats.get(fromPeer)))) return;
@@ -1778,11 +1814,15 @@
     $('redoBtn').onclick = performForward;
     $('evalToggleBtn').onclick = toggleEval;
     $('mqEvalBtn').onclick = toggleEval;
+    $('evalStatusTag').onclick = toggleEval;
     $('newRoundBtn').onclick = requestNewRoundWithConfirm;
     $('mqNewBtn').onclick = requestNewRoundWithConfirm;
     $('modeBtn').onclick = openModeDialog;
     $('mqModeBtn').onclick = openModeDialog;
     $('mobileEvalBar').onclick = () => switchSideOrMobileTab('eval');
+    $('mobileEvalBar').onkeydown = e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); switchSideOrMobileTab('eval'); }
+    };
 
     $('resetScoreBtn').onclick = requestResetScoreWithConfirm;
 
@@ -1851,11 +1891,13 @@
 
     // Result actions
     $('resultNextBtn').onclick = () => startNewRound();
-    $('resultReplayBtn').onclick = () => {
+    const closeResultForReview = () => {
       resultHiddenForReview = true;
       renderResultOverlay();
       renderActions();
     };
+    $('resultReplayBtn').onclick = closeResultForReview;
+    $('resultCloseBtn').onclick = closeResultForReview;
 
     // Mode dialog segmented buttons & presets
     document.querySelectorAll('#modeSegRow .seg-btn').forEach(btn => {
