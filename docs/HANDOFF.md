@@ -85,3 +85,9 @@ node tools/test-e2e-edge.mjs
 - **玩家家別／方位標示一致化（18 語系）**：新增 `seatYou`、`teamNSName`、`teamEWName`、`teamWithYou`、`teamOpp` 並補齊 18 語系 `seat0..seat3`（例：`南家（你）` / `South (You)`），同步於牌桌座位、計分板、斷門表、叫王歷程、出牌紀錄與結算明細一致呈現（P2P 客端依實際分配座位標示）。
 - **Pointer-Events 隔離與偽按鈕／結算關閉鍵**：裝飾性牌槽（`.trick-compass`、`.tc-slot`、`.upcard-slot`、`.seat-backs`、`.card-btn svg.pcard-svg`）明確設為 `pointer-events: none`；將 `#evalStatusTag` 由 `<span>` 改為真正可點擊切換評估的 `<button>`；為 `#roundResult` 結算彈窗新增低調 `×` 關閉鍵（`#resultCloseBtn`，手機 44×44px）可先檢視殘餘牌面再決定後續動作；`#mobileEvalBar` 補齊 `role="button" tabindex="0"` 與鍵盤操作。
 - **驗證結果**：已重建 `offline.html`；`verify.mjs` 17/17 PASS；`stability-lint.mjs` 0 error / 0 warn；`test-e2e-edge.mjs` 全項 PASS（桌機 1280×800 全高牌桌 `cardW=124px` / 0px 溢出、手機 390×844 四分頁 / 0px 溢出、方位標示、座標 hit-test、`#evalStatusTag` 切換、結算彈窗 `×` 關閉／重開、P2P 客端自有方位標示、offline.html 0 errors）。
+
+## Wave 2 撲克家族對齊紀錄（`v004`，2026-12-27）
+- **P2P 連線大廳標題**：`#p2pLobbyBox` 補上「連線大廳」標題（18 語系），單機首屏維持純淨，保留既有 Mental Poker SRA 加密洗牌與局後驗牌流程。
+- **`R163` 綠絨桌校準護眼主題**：於「？」外觀偏好新增 6 組校準色票＋自訂調色盤（自動計算亮度與對比 ≥ 7:1），深色模式下右側 4×6/4×8 記牌矩陣／評估／彈窗全面 token 化（偏好持久化至 `euchre:prefs:v1`）。
+- **桌機側欄調寬＋容器響應縮放**：新增 `#paneResizer`（`300px`～`min(640px, 50vw)`、雙擊還原 `344px`、鍵盤微調、記憶寬度）；`.pane-side` 啟用 `container-type: inline-size`＋`@container side` 縮放。
+- **R095 / R100 / R105 / R154 / R115**：`t(key)` 改安全 fallback（移除原始 key 暴露警告）；`#language` 移入「？」頂端（`stability-lint` 0/0）；`[hidden] !important` 限縮 `@media screen`；`#appToast` 預設隱藏並錨定頂部安全區；`.room-input` 補 `flex-shrink: 0`；`test-e2e-edge.mjs` 補 CDP `setDownloadBehavior: deny` 與 R163／連線大廳／側欄斷言。

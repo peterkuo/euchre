@@ -80,7 +80,7 @@ const { server, url } = await startStaticServer(rootDir);
 const userData = mkdtempSync(join(tmpdir(), 'euc-edge-'));
 const debugPort = 9400 + Math.floor(Math.random() * 400);
 const proc = spawn(BROWSER, [
-  '--headless=new', '--disable-gpu', '--no-sandbox',
+  '--headless=new', '--disable-gpu', '--no-sandbox', '--disable-extensions',
   `--remote-debugging-port=${debugPort}`,
   `--user-data-dir=${userData}`,
   'about:blank'
@@ -99,6 +99,7 @@ async function openTab(targetUrl) {
   const info = await res.json();
   const c = new CDPClient(info.webSocketDebuggerUrl);
   await c.ready;
+  await c.send('Browser.setDownloadBehavior', { behavior: 'deny' }).catch(() => {});
   await c.send('Runtime.enable');
   await c.send('Page.enable');
   return { client: c, id: info.id };
@@ -143,6 +144,28 @@ try {
   assert.ok(deskLayout.tr.right <= deskLayout.hb.left + 1, `Topbar must sit inside right column, not above table`);
   assert.ok(deskLayout.hb.width >= 306 && deskLayout.hb.width <= 346, `Right sidebar topbar width out of range: ${deskLayout.hb.width}`);
   assert.ok(deskLayout.cr.width >= 100, `Desktop card width should scale generously (>=100px), got ${deskLayout.cr.width}`);
+  const r163AndResizer = await desk.client.eval(`(() => {
+    const langInHeader = !!document.querySelector('header #language');
+    const langInHelp = !!document.querySelector('#helpDialog #language');
+    const resizer = document.getElementById('paneResizer');
+    document.querySelector('#helpShellSwatches .shell-swatch[data-swatch="pineDark"]').click();
+    const darkTone = document.documentElement.dataset.themeTone;
+    const darkCellBg = getComputedStyle(document.querySelector('#deckMatrix .dm-cell')).backgroundColor;
+    document.querySelector('#helpShellSwatches .shell-swatch[data-swatch="warm"]').click();
+    resizer.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', shiftKey: true, bubbles: true }));
+    resizer.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', shiftKey: true, bubbles: true }));
+    const widenedVal = Number(resizer.getAttribute('aria-valuenow'));
+    resizer.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    const resetVal = Number(resizer.getAttribute('aria-valuenow'));
+    return { langInHeader, langInHelp, darkTone, darkCellBg, widenedVal, resetVal, containerType: getComputedStyle(document.getElementById('paneSide')).containerType };
+  })()`);
+  assert.equal(r163AndResizer.langInHeader, false, 'R100: #language must not stay in header');
+  assert.equal(r163AndResizer.langInHelp, true, 'R100: #language must reside inside #helpDialog');
+  assert.equal(r163AndResizer.darkTone, 'dark', 'R163 pineDark must activate dark tone');
+  assert.notEqual(r163AndResizer.darkCellBg, 'rgb(255, 253, 248)', 'R163 dark mode tracker cell must not stay light cream');
+  assert.ok(r163AndResizer.widenedVal >= 400);
+  assert.equal(r163AndResizer.resetVal, 344);
+  assert.equal(r163AndResizer.containerType, 'inline-size');
   for (const b of deskLayout.tbClip) {
     assert.ok(b.sw <= b.cw + 2, `Sidebar toolbar button ${b.id} clipped: ${b.sw} > ${b.cw}`);
   }
@@ -225,8 +248,11 @@ try {
   const lbBadge = await desk.client.eval('document.querySelectorAll(".bower-badge.lb").length');
   assert.ok(lbBadge >= 1, 'Puzzle lb-follow must show LB badge on Left Bower!');
 
-  // Button Liveness: Mode empty room code feedback (never silent!)
-  await desk.client.eval('document.getElementById("modeBtn").click(); document.querySelector("#modeSegRow [data-mode=p2p]").click(); document.getElementById("joinRoomInput").value = ""; document.getElementById("joinRoomBtn").click();');
+  // Button Liveness: Mode empty room code feedback & Online Lobby title!
+  await desk.client.eval('document.getElementById("modeBtn").click(); document.querySelector("#modeSegRow [data-mode=p2p]").click();');
+  await wait(80);
+  assert.match(await desk.client.eval('document.querySelector("#p2pLobbyBox .p2p-lobby-title")?.textContent || ""'), /連線大廳/);
+  await desk.client.eval('document.getElementById("joinRoomInput").value = ""; document.getElementById("joinRoomBtn").click();');
   await wait(150);
   const toastMsg = await desk.client.eval('document.getElementById("appToast").textContent');
   assert.ok(toastMsg && toastMsg.length > 0, 'Empty room code Join must show toast feedback!');
