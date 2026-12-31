@@ -340,7 +340,8 @@ const _overrides = {
     "evalTag_exact": "精算",
     "evalTag_rightBower": "正傑克",
     "evalTag_leftBower": "副傑克",
-    "evalTag_trumpIn": "王牌切吃"
+    "evalTag_trumpIn": "王牌切吃",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -411,7 +412,8 @@ const _overrides = {
     "evalTag_exact": "精算",
     "evalTag_rightBower": "正杰克",
     "evalTag_leftBower": "副杰克",
-    "evalTag_trumpIn": "王牌切吃"
+    "evalTag_trumpIn": "王牌切吃",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": { "name": "日本語", "appTitle": "ユーカー", "help": "ヘルプ", "share": "共有", "undo": "↶ 待った", "forward": "↷ 進む", "evalBtn": "◎ 評価", "newRound": "↺ 新規", "modeMenu": "☰ モード", "tabTable": "卓", "tabTracker": "記牌", "tabRecord": "記録", "tabEval": "評価", "play": "出す", "discardAction": "捨てる", "passCall": "パス", "orderUp": "ピック要求", "goAlone": "★ 一人勝負", "teamNS": "南北（あなた）", "teamEW": "東西（相手）", "teamNSName": "南北", "teamEWName": "東西", "teamWithYou": "{team} · {seat}", "teamOpp": "{team}（相手）", "seat0": "南家", "seat1": "西家", "seat2": "北家", "seat3": "東家", "seatYou": "{seat}（あなた）", "updates": "更新するには「アップデートを確認してインストール」を選択してください。", "checkUpdate": "アップデートを確認してインストール" },
   "ko": { "name": "한국어", "appTitle": "유커", "help": "도움말", "share": "공유", "undo": "↶ 무르기", "forward": "↷ 앞으로", "evalBtn": "◎ 평가", "newRound": "↺ 새 판", "modeMenu": "☰ 모드", "tabTable": "테이블", "tabTracker": "카드표", "tabRecord": "기록", "tabEval": "평가", "play": "내기", "discardAction": "버리기", "passCall": "패스", "orderUp": "오더 업", "goAlone": "★ 혼자 치기", "teamNS": "남북 (나)", "teamEW": "동서 (상대)", "teamNSName": "남북", "teamEWName": "동서", "teamWithYou": "{team} · {seat}", "teamOpp": "{team} (상대)", "seat0": "남", "seat1": "서", "seat2": "북", "seat3": "동", "seatYou": "{seat} (나)", "updates": "설치된 앱을 업데이트하려면 “업데이트 확인 및 설치”를 선택하세요.", "checkUpdate": "업데이트 확인 및 설치" },
@@ -447,7 +449,8 @@ const _r163Extra = {
     "shellPineDark": "Pine Ink",
     "shellWalnut": "Walnut Dark",
     "shellCustom": "Custom color",
-    "resizeSidebar": "Resize sidebar"
+    "resizeSidebar": "Resize sidebar",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "p2pLobbyTitle": "連線大廳",
@@ -459,7 +462,8 @@ const _r163Extra = {
     "shellPineDark": "松林深墨",
     "shellWalnut": "胡桃暗木",
     "shellCustom": "自訂色票",
-    "resizeSidebar": "調整右側欄寬度"
+    "resizeSidebar": "調整右側欄寬度",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "p2pLobbyTitle": "联机大厅",
@@ -471,7 +475,8 @@ const _r163Extra = {
     "shellPineDark": "松林深墨",
     "shellWalnut": "胡桃暗木",
     "shellCustom": "自定义色板",
-    "resizeSidebar": "调整右侧栏宽度"
+    "resizeSidebar": "调整右侧栏宽度",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "p2pLobbyTitle": "オンラインロビー",
@@ -483,7 +488,8 @@ const _r163Extra = {
     "shellPineDark": "パインインク",
     "shellWalnut": "ウォールナット暗木",
     "shellCustom": "カスタム色",
-    "resizeSidebar": "サイドバー幅を調整"
+    "resizeSidebar": "サイドバー幅を調整",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "p2pLobbyTitle": "온라인 로비",
@@ -495,7 +501,8 @@ const _r163Extra = {
     "shellPineDark": "파인 잉크",
     "shellWalnut": "월넛 다크",
     "shellCustom": "사용자 지정 색상",
-    "resizeSidebar": "사이드바 너비 조절"
+    "resizeSidebar": "사이드바 너비 조절",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "p2pLobbyTitle": "Sala en línea",
@@ -507,7 +514,8 @@ const _r163Extra = {
     "shellPineDark": "Tinta pino",
     "shellWalnut": "Nogal oscuro",
     "shellCustom": "Color personalizado",
-    "resizeSidebar": "Ajustar ancho del panel"
+    "resizeSidebar": "Ajustar ancho del panel",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "p2pLobbyTitle": "Lobby Online",
@@ -519,7 +527,8 @@ const _r163Extra = {
     "shellPineDark": "Tinta pinho",
     "shellWalnut": "Nogueira escura",
     "shellCustom": "Cor personalizada",
-    "resizeSidebar": "Ajustar largura da barra lateral"
+    "resizeSidebar": "Ajustar largura da barra lateral",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "p2pLobbyTitle": "Salon en ligne",
@@ -531,7 +540,8 @@ const _r163Extra = {
     "shellPineDark": "Encre pin",
     "shellWalnut": "Noyer sombre",
     "shellCustom": "Couleur personnalisée",
-    "resizeSidebar": "Redimensionner la barre latérale"
+    "resizeSidebar": "Redimensionner la barre latérale",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "p2pLobbyTitle": "Online-Lobby",
@@ -543,7 +553,8 @@ const _r163Extra = {
     "shellPineDark": "Kieferntinte",
     "shellWalnut": "Walnuss Dunkel",
     "shellCustom": "Eigene Farbe",
-    "resizeSidebar": "Seitenleiste skalieren"
+    "resizeSidebar": "Seitenleiste skalieren",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "p2pLobbyTitle": "Lobby online",
@@ -555,7 +566,8 @@ const _r163Extra = {
     "shellPineDark": "Inchiostro pino",
     "shellWalnut": "Noce scuro",
     "shellCustom": "Colore personalizzato",
-    "resizeSidebar": "Ridimensiona barra laterale"
+    "resizeSidebar": "Ridimensiona barra laterale",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "p2pLobbyTitle": "Онлайн-лобби",
@@ -567,7 +579,8 @@ const _r163Extra = {
     "shellPineDark": "Хвойная тьма",
     "shellWalnut": "Тёмный орех",
     "shellCustom": "Свой цвет",
-    "resizeSidebar": "Изменить ширину боковой панели"
+    "resizeSidebar": "Изменить ширину боковой панели",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "p2pLobbyTitle": "Çevrimiçi Lobi",
@@ -579,7 +592,8 @@ const _r163Extra = {
     "shellPineDark": "Çam Mürekkebi",
     "shellWalnut": "Koyu Ceviz",
     "shellCustom": "Özel renk",
-    "resizeSidebar": "Kenar çubuğunu yeniden boyutlandır"
+    "resizeSidebar": "Kenar çubuğunu yeniden boyutlandır",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "p2pLobbyTitle": "غرفة اللعب عبر الإنترنت",
@@ -591,7 +605,8 @@ const _r163Extra = {
     "shellPineDark": "حبر الصنوبر",
     "shellWalnut": "جوز داكن",
     "shellCustom": "لون مخصص",
-    "resizeSidebar": "تغيير عرض الشريط الجانبي"
+    "resizeSidebar": "تغيير عرض الشريط الجانبي",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "p2pLobbyTitle": "ऑनलाइन लॉबी",
@@ -603,7 +618,8 @@ const _r163Extra = {
     "shellPineDark": "पाइन इंक",
     "shellWalnut": "डार्क वॉलनट",
     "shellCustom": "कस्टम रंग",
-    "resizeSidebar": "साइडबार की चौड़ाई बदलें"
+    "resizeSidebar": "साइडबार की चौड़ाई बदलें",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "p2pLobbyTitle": "অনলাইন লবি",
@@ -615,7 +631,8 @@ const _r163Extra = {
     "shellPineDark": "পাইন ইঙ্ক",
     "shellWalnut": "ডার্ক ওয়ালনাট",
     "shellCustom": "কাস্টম রং",
-    "resizeSidebar": "সাইডবারের প্রস্থ পরিবর্তন করুন"
+    "resizeSidebar": "সাইডবারের প্রস্থ পরিবর্তন করুন",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "p2pLobbyTitle": "Lobi Online",
@@ -627,7 +644,8 @@ const _r163Extra = {
     "shellPineDark": "Tinta Pinus",
     "shellWalnut": "Kenari Gelap",
     "shellCustom": "Warna kustom",
-    "resizeSidebar": "Ubah lebar panel samping"
+    "resizeSidebar": "Ubah lebar panel samping",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "p2pLobbyTitle": "Sảnh trực tuyến",
@@ -639,7 +657,8 @@ const _r163Extra = {
     "shellPineDark": "Mực thông",
     "shellWalnut": "Óc chó tối",
     "shellCustom": "Màu tùy chỉnh",
-    "resizeSidebar": "Đổi chiều rộng thanh bên"
+    "resizeSidebar": "Đổi chiều rộng thanh bên",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "p2pLobbyTitle": "ล็อบบี้ออนไลน์",
@@ -651,7 +670,8 @@ const _r163Extra = {
     "shellPineDark": "หมึกสน",
     "shellWalnut": "วอลนัตเข้ม",
     "shellCustom": "สีกำหนดเอง",
-    "resizeSidebar": "ปรับความกว้างแถบข้าง"
+    "resizeSidebar": "ปรับความกว้างแถบข้าง",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 };
 for (const [_rc, _rd] of Object.entries(_r163Extra)) { if (messages[_rc]) Object.assign(messages[_rc], _rd); }
