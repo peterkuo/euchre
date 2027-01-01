@@ -920,7 +920,8 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
-</style>
+
+.table-felt[data-ai-waiting="1"] { cursor: pointer; }</style>
 </head>
 <body>
   <div class="app-shell">
@@ -929,7 +930,7 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Euchre Classic</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v004 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v006 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -1397,6 +1398,13 @@ html[data-felt="linen"] .combo-preview { color: #6e4e00; }
               <option value="dark" data-text="feltDark">Low-Glare Dark</option>
             </select>
           </label>
+          <label class="field-check"><span data-text="aiSpeed">AI speed</span>
+            <select id="helpAiSpeedSelect" class="ctrl-select">
+              <option value="slow" data-text="speedSlow">Slow (1.4s)</option>
+              <option value="normal" data-text="speedNormal">Normal (0.9s)</option>
+              <option value="fast" data-text="speedFast">Fast (0.45s)</option>
+            </select>
+          </label>
           <label class="switch-row"><input id="helpFourColor" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
         </div>
         <div class="shell-theme-group">
@@ -1472,7 +1480,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v005';
+const RELEASE = 'v006';
 </script>
 <script>
 'use strict';
@@ -1637,6 +1645,10 @@ const _baseEn = {
   "feltLinen": "Warm Linen",
   "feltNavy": "Deep Navy",
   "feltDark": "Low-Glare Dark",
+  "aiSpeed": "AI speed",
+  "speedSlow": "Slow (1.4s)",
+  "speedNormal": "Normal (0.9s)",
+  "speedFast": "Fast (0.45s)",
   "fourColor": "4-Color suits (colorblind-friendly)",
   "applyStart": "Apply & Start",
   "cancel": "Cancel",
@@ -1768,6 +1780,7 @@ const _overrides = {
     "ruleTarget": "目標分數", "ruleDeck": "牌堆張數", "deck24Label": "24 張（9–A）", "deck32Label": "32 張（7–A）",
     "ruleEuchreAlone": "反殺單打得分", "ruleStickDealer": "強制莊家叫王", "ruleCanadianLoner": "Canadian Loner",
     "appearance": "外觀與桌布", "feltTheme": "牌桌布", "feltPine": "深松綠", "feltLinen": "暖麻米", "feltNavy": "深海軍藍", "feltDark": "護眼暗色",
+    "aiSpeed": "電腦出牌速度", "speedSlow": "慢（1.4秒）", "speedNormal": "適中（0.9秒）", "speedFast": "快（0.45秒）",
     "fourColor": "四色花色（色盲友善）", "applyStart": "套用並開局", "cancel": "取消",
     "ioHint": "可複製或下載 EUCHRE-RECORD v1 牌譜，或直接貼上舊牌譜還原對局。",
     "copy": "複製", "downloadTxt": "下載 .txt", "loadRecord": "載入貼上牌譜",
@@ -5978,6 +5991,8 @@ if (typeof module !== 'undefined' && module.exports) {
       const el = $(id);
       if (el) el.checked = Boolean(prefs.fourColor);
     }
+    const spEl = $('helpAiSpeedSelect');
+    if (spEl) spEl.value = prefs.aiSpeed || 'normal';
     applyShellTheme();
   }
 
@@ -6277,6 +6292,44 @@ if (typeof module !== 'undefined' && module.exports) {
     }
   }
 
+  let aiPendingRun = null;
+  let trickHoldRun = null;
+  const AI_SPEED_MS = {
+    slow:   { play: 1400, bid: 1000, hold: 1300 },
+    normal: { play: 900,  bid: 700,  hold: 1000 },
+    fast:   { play: 450,  bid: 350,  hold: 900  }
+  };
+  function currentSpeedTiming() {
+    return AI_SPEED_MS[prefs.aiSpeed] || AI_SPEED_MS.normal;
+  }
+  function setAiWaitingFlag(waiting) {
+    const felt = document.querySelector('.table-felt');
+    if (!felt) return;
+    if (waiting) felt.dataset.aiWaiting = '1';
+    else delete felt.dataset.aiWaiting;
+  }
+  function flushPendingPacing() {
+    if (trickHoldTimer && trickHoldRun) {
+      const fn = trickHoldRun;
+      clearTimeout(trickHoldTimer);
+      trickHoldTimer = null;
+      trickHoldRun = null;
+      setAiWaitingFlag(false);
+      fn();
+      return true;
+    }
+    if (aiTimer && aiPendingRun) {
+      const fn = aiPendingRun;
+      clearTimeout(aiTimer);
+      aiTimer = null;
+      aiPendingRun = null;
+      setAiWaitingFlag(false);
+      fn();
+      return true;
+    }
+    return false;
+  }
+
   // ---- Turn Execution & AI ----
   function maybeAdvanceTurn() {
     if (!state) return;
@@ -6311,12 +6364,15 @@ if (typeof module !== 'undefined' && module.exports) {
 
     // AI seat
     const aiLv = playMode === 'solo' ? (prefs.aiLevel || 4) : (seatLevels[seat] || prefs.aiLevel || 4);
-    const delay = state.phase === 'play' ? 280 : 240;
+    const timing = currentSpeedTiming();
+    const delay = state.phase === 'play' ? timing.play : timing.bid;
     const myEpoch = controllerEpoch;
     const myRound = state.roundNumber;
     const mySeq = state.seq || 0;
-    aiTimer = setTimeout(() => {
+    const runMove = () => {
       aiTimer = null;
+      aiPendingRun = null;
+      setAiWaitingFlag(false);
       if (!state || myEpoch !== controllerEpoch || state.roundNumber !== myRound || (state.seq || 0) !== mySeq || state.turn !== seat) return;
       if (seatKinds[seat] !== 'ai' && playMode !== 'solo' && playMode !== 'puzzle') return;
       const vis = EC.getVisibleState(state, seat);
@@ -6341,7 +6397,10 @@ if (typeof module !== 'undefined' && module.exports) {
       if (playMode === 'p2p' && p2pIsHost) broadcastP2PState();
       renderAll();
       maybeAdvanceTurn();
-    }, delay);
+    };
+    aiPendingRun = runMove;
+    setAiWaitingFlag(true);
+    aiTimer = setTimeout(runMove, delay);
   }
 
   function holdTrickBriefly(trick) {
@@ -6351,13 +6410,18 @@ if (typeof module !== 'undefined' && module.exports) {
     const myEpoch = controllerEpoch;
     const myRound = state ? state.roundNumber : -1;
     if (trickHoldTimer) { clearTimeout(trickHoldTimer); trickHoldTimer = null; }
-    trickHoldTimer = setTimeout(() => {
+    const finishHold = () => {
       trickHoldTimer = null;
+      trickHoldRun = null;
+      setAiWaitingFlag(false);
       if (!state || myEpoch !== controllerEpoch || state.roundNumber !== myRound) return;
       displayTrickOverride = null;
       renderAll();
       maybeAdvanceTurn();
-    }, 680);
+    };
+    trickHoldRun = finishHold;
+    setAiWaitingFlag(true);
+    trickHoldTimer = setTimeout(finishHold, currentSpeedTiming().hold);
   }
 
   function recordFinishedRound() {
@@ -7452,6 +7516,16 @@ if (typeof module !== 'undefined' && module.exports) {
     // Appearance sync
     for (const id of ['feltSelect', 'helpFeltSelect']) {
       $(id).onchange = e => { prefs.felt = e.target.value; applyAppearance(); savePrefs(); };
+    }
+    if ($('helpAiSpeedSelect')) {
+      $('helpAiSpeedSelect').onchange = e => { prefs.aiSpeed = e.target.value; savePrefs(); };
+    }
+    const feltArea = document.querySelector('.table-felt');
+    if (feltArea) {
+      feltArea.addEventListener('click', e => {
+        if (e.target.closest('button, a, select, input, .player-hand, .round-result')) return;
+        flushPendingPacing();
+      });
     }
     for (const id of ['fourColorToggle', 'helpFourColor']) {
       $(id).onchange = e => { prefs.fourColor = e.target.checked; applyAppearance(); savePrefs(); renderAll(); };

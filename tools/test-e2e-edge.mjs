@@ -292,6 +292,7 @@ try {
         act.click();
         return 'next';
       }
+      document.querySelector('.table-felt')?.click();
       return 'wait';
     })()`);
     if (res === 'done') { roundEnded = true; break; }

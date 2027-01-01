@@ -414,6 +414,8 @@
       const el = $(id);
       if (el) el.checked = Boolean(prefs.fourColor);
     }
+    const spEl = $('helpAiSpeedSelect');
+    if (spEl) spEl.value = prefs.aiSpeed || 'normal';
     applyShellTheme();
   }
 
@@ -713,6 +715,44 @@
     }
   }
 
+  let aiPendingRun = null;
+  let trickHoldRun = null;
+  const AI_SPEED_MS = {
+    slow:   { play: 1400, bid: 1000, hold: 1300 },
+    normal: { play: 900,  bid: 700,  hold: 1000 },
+    fast:   { play: 450,  bid: 350,  hold: 900  }
+  };
+  function currentSpeedTiming() {
+    return AI_SPEED_MS[prefs.aiSpeed] || AI_SPEED_MS.normal;
+  }
+  function setAiWaitingFlag(waiting) {
+    const felt = document.querySelector('.table-felt');
+    if (!felt) return;
+    if (waiting) felt.dataset.aiWaiting = '1';
+    else delete felt.dataset.aiWaiting;
+  }
+  function flushPendingPacing() {
+    if (trickHoldTimer && trickHoldRun) {
+      const fn = trickHoldRun;
+      clearTimeout(trickHoldTimer);
+      trickHoldTimer = null;
+      trickHoldRun = null;
+      setAiWaitingFlag(false);
+      fn();
+      return true;
+    }
+    if (aiTimer && aiPendingRun) {
+      const fn = aiPendingRun;
+      clearTimeout(aiTimer);
+      aiTimer = null;
+      aiPendingRun = null;
+      setAiWaitingFlag(false);
+      fn();
+      return true;
+    }
+    return false;
+  }
+
   // ---- Turn Execution & AI ----
   function maybeAdvanceTurn() {
     if (!state) return;
@@ -747,12 +787,15 @@
 
     // AI seat
     const aiLv = playMode === 'solo' ? (prefs.aiLevel || 4) : (seatLevels[seat] || prefs.aiLevel || 4);
-    const delay = state.phase === 'play' ? 280 : 240;
+    const timing = currentSpeedTiming();
+    const delay = state.phase === 'play' ? timing.play : timing.bid;
     const myEpoch = controllerEpoch;
     const myRound = state.roundNumber;
     const mySeq = state.seq || 0;
-    aiTimer = setTimeout(() => {
+    const runMove = () => {
       aiTimer = null;
+      aiPendingRun = null;
+      setAiWaitingFlag(false);
       if (!state || myEpoch !== controllerEpoch || state.roundNumber !== myRound || (state.seq || 0) !== mySeq || state.turn !== seat) return;
       if (seatKinds[seat] !== 'ai' && playMode !== 'solo' && playMode !== 'puzzle') return;
       const vis = EC.getVisibleState(state, seat);
@@ -777,7 +820,10 @@
       if (playMode === 'p2p' && p2pIsHost) broadcastP2PState();
       renderAll();
       maybeAdvanceTurn();
-    }, delay);
+    };
+    aiPendingRun = runMove;
+    setAiWaitingFlag(true);
+    aiTimer = setTimeout(runMove, delay);
   }
 
   function holdTrickBriefly(trick) {
@@ -787,13 +833,18 @@
     const myEpoch = controllerEpoch;
     const myRound = state ? state.roundNumber : -1;
     if (trickHoldTimer) { clearTimeout(trickHoldTimer); trickHoldTimer = null; }
-    trickHoldTimer = setTimeout(() => {
+    const finishHold = () => {
       trickHoldTimer = null;
+      trickHoldRun = null;
+      setAiWaitingFlag(false);
       if (!state || myEpoch !== controllerEpoch || state.roundNumber !== myRound) return;
       displayTrickOverride = null;
       renderAll();
       maybeAdvanceTurn();
-    }, 680);
+    };
+    trickHoldRun = finishHold;
+    setAiWaitingFlag(true);
+    trickHoldTimer = setTimeout(finishHold, currentSpeedTiming().hold);
   }
 
   function recordFinishedRound() {
@@ -1888,6 +1939,16 @@
     // Appearance sync
     for (const id of ['feltSelect', 'helpFeltSelect']) {
       $(id).onchange = e => { prefs.felt = e.target.value; applyAppearance(); savePrefs(); };
+    }
+    if ($('helpAiSpeedSelect')) {
+      $('helpAiSpeedSelect').onchange = e => { prefs.aiSpeed = e.target.value; savePrefs(); };
+    }
+    const feltArea = document.querySelector('.table-felt');
+    if (feltArea) {
+      feltArea.addEventListener('click', e => {
+        if (e.target.closest('button, a, select, input, .player-hand, .round-result')) return;
+        flushPendingPacing();
+      });
     }
     for (const id of ['fourColorToggle', 'helpFourColor']) {
       $(id).onchange = e => { prefs.fourColor = e.target.checked; applyAppearance(); savePrefs(); renderAll(); };
